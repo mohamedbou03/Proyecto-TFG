@@ -25,7 +25,7 @@ public class StorageService {
             }
 
             // 2. Limpiar el nombre del albarán para que sea un nombre de archivo válido
-            // Quitamos espacios y caracteres raros
+            //  Quitamos espacios y caracteres raros
             String nombreLimpio = nAlbaran.replaceAll("[^a-zA-Z0-9.-]", "_");
             String nombreArchivo = nombreLimpio + ".pdf";
 

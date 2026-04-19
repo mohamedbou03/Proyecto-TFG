@@ -14,22 +14,34 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
 @Service
 public class OCRService {
 
-    public Albaran procesarYConstruirAlbaran(MultipartFile archivo) throws IOException {
+    @Value("${gcp.project-id}")
+    private String projectId;
 
-        String location = "eu";
+    @Value("${gcp.processor-id}")
+    private String processorId;
+
+    @Value("${gcp.location:eu}") // Si no existe la propiedad, usa "eu" por defecto
+    private String location;
+
+    public Albaran procesarYConstruirAlbaran(MultipartFile archivo) throws IOException {
         String endpoint = location + "-documentai.googleapis.com:443";
 
         try (DocumentProcessorServiceClient client =
                      DocumentProcessorServiceClient.create(
-                             DocumentProcessorServiceSettings.newBuilder().setEndpoint(endpoint).build())) {
+                             DocumentProcessorServiceSettings.newBuilder()
+                                     .setEndpoint(endpoint)
+                                     .build())) {
 
-            String projectId = "trabajo-fin-de-grado-480317";
-            String processorId = "597b70cf152e128e";
-            String name = String.format("projects/%s/locations/%s/processors/%s",
+            String name = String.format(
+                    "projects/%s/locations/%s/processors/%s",
                     projectId, location, processorId);
+
 
             ByteString content = ByteString.copyFrom(archivo.getBytes());
 

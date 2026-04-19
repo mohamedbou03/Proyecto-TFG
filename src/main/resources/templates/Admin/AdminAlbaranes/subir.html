@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Admin/layout/_layout}"
+      lang="es">
+
+<head>
+    <title>Subir Albarán · Admin</title>
+</head>
+
+<th:block layout:fragment="breadcrumb">Subir Albarán</th:block>
+
+<th:block layout:fragment="topbar-actions">
+    <a th:href="@{/admin/albaranes/pendientes}" class="btn btn-ghost btn-sm">
+        Ver cola de espera
+    </a>
+</th:block>
+
+<th:block layout:fragment="hero-content">
+    <div class="hero-greeting-top">Importación de Documentos</div>
+    <h1 class="hero-title-top"><span>Subir Albarán</span></h1>
+</th:block>
+
+<th:block layout:fragment="hero-badge">
+    <div class="hero-badge-top">
+        <div class="badge-dot-top" style="background: var(--primary); box-shadow: 0 0 8px var(--primary);"></div>
+        Procesamiento OCR
+    </div>
+</th:block>
+
+<div layout:fragment="content">
+
+    <div id="loader-container" style="display: none;">
+        <div class="loader-particles">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <div class="loader-ring-wrapper">
+            <div class="loader-ring loader-ring-outer"></div>
+            <div class="loader-ring loader-ring-inner"></div>
+            <img th:src="@{/logos/logo_blanco.png}" class="loader-logo" alt="Kronos Kore"/>
+        </div>
+        <div class="loader-text-block">
+            <h1 class="loader-title">Procesando Albarán</h1>
+            <p class="loader-subtitle">
+                El sistema está analizando el documento mediante OCR.
+                <br/>Por favor, no cierres esta ventana.
+            </p>
+            <div class="loader-progress-track">
+                <div class="loader-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${esDuplicado}" class="alert alert-warning anim-1 mb-24">
+        <div class="alert-header">
+            <span class="alert-icon">⚠</span>
+            <strong>Albarán ya existente en el sistema</strong>
+        </div>
+        <p th:text="${errorMensaje}" style="margin:8px 0;"></p>
+        <div class="info-box">
+            <strong>Detalles detectados:</strong><br/>
+            Proveedor: <span class="mono" th:text="${albaranPendiente.proveedorBruto}"></span><br/>
+            Nº Albarán: <span class="mono" th:text="${albaranPendiente.getNAlbaranBruto()}"></span>
+        </div>
+        <div style="margin-top:16px;">
+            <form th:action="@{/admin/albaranes/subir}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="confirmarDuplicado" value="false"/>
+                <div class="upload-field">
+                    <label class="upload-label">Selecciona otro archivo</label>
+                    <input type="file" name="archivo" class="file-input" required/>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:14px; align-items:center;">
+                    <button type="submit" class="btn btn-warning">Comprobar y subir</button>
+                    <a th:href="@{/admin/albaranes/subir}" class="btn btn-ghost btn-sm">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${errorMensaje != null and esDuplicado == null}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
+    </div>
+
+    <div th:if="${esDuplicado == null}" class="anim-2">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <span class="dot" style="background: var(--primary);"></span>
+                    Seleccionar archivo
+                </span>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/albaranes/subir}" method="post" enctype="multipart/form-data" id="uploadForm">
+                    <input type="hidden" name="confirmarDuplicado" value="false"/>
+
+                    <div class="upload-card">
+                        <div class="upload-card-icon">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <div class="upload-card-title">Arrastra tu archivo aquí</div>
+                        <div class="upload-card-sub">Formatos admitidos: PDF, JPG, PNG</div>
+
+                        <div class="upload-field" style="max-width:400px; margin:0 auto;">
+                            <input type="file" id="archivo" name="archivo" class="file-input" accept=".pdf,image/*" required/>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:center;">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            Iniciar Procesamiento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/loader.js}"></script>
+</th:block>
+</html>

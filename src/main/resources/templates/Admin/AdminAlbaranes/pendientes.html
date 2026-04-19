@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Admin/layout/_layout}"
+      lang="es">
+
+<head><title>Albaranes Pendientes · Admin</title></head>
+
+<th:block layout:fragment="breadcrumb">Albaranes Pendientes</th:block>
+
+<th:block layout:fragment="topbar-actions">
+    <a th:href="@{/admin/albaranes/subir}" class="btn-nuevo">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Subir nuevo
+    </a>
+</th:block>
+
+<th:block layout:fragment="hero-content">
+    <div class="hero-greeting-top">Gestión de Documentos</div>
+    <h1 class="hero-title-top"><span>Albaranes Pendientes</span></h1>
+</th:block>
+
+<th:block layout:fragment="hero-badge">
+    <div class="hero-badge-top">
+        <div class="badge-dot-top" style="background: var(--yellow); box-shadow: 0 0 8px var(--yellow);"></div>
+        Cola de revisión
+    </div>
+</th:block>
+
+<div layout:fragment="content">
+
+    <div class="table-card anim-2">
+        <!-- Barra de herramientas: título, contador + filtro de fechas inline -->
+        <div class="table-toolbar" style="flex-wrap: wrap; gap: 12px;">
+            <div class="d-flex align-center gap-8">
+                <div style="width:7px;height:7px;background:var(--yellow);border-radius:50%;"></div>
+                <span class="stat-label" style="margin:0;">Listado de entrada OCR</span>
+                <span class="count-badge" th:text="${#lists.size(albaranes)} + ' pendientes'">0</span>
+            </div>
+            <!-- Filtro de fechas compacto -->
+            <form th:action="@{/admin/albaranes/pendientes}" method="get" class="d-flex align-center gap-8" style="margin-left: auto;">
+                <div class="filter-group" style="margin-bottom:0;">
+                    <label style="font-size:10px;">Desde</label>
+                    <input type="date" name="fechaDesde" th:value="${fechaDesde}" class="form-input" style="width:130px; padding:5px 8px;">
+                </div>
+                <div class="filter-group" style="margin-bottom:0;">
+                    <label style="font-size:10px;">Hasta</label>
+                    <input type="date" name="fechaHasta" th:value="${fechaHasta}" class="form-input" style="width:130px; padding:5px 8px;">
+                </div>
+                <!-- Contenedor vertical para los botones -->
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <button type="submit" class="btn btn-primary btn-sm" style="white-space: nowrap;">Filtrar</button>
+                    <a th:href="@{/admin/albaranes/pendientes}" class="btn btn-ghost btn-sm" style="white-space: nowrap;">Limpiar</a>
+                </div>
+            </form>        </div>
+
+        <!-- Tabla de albaranes -->
+        <div th:if="${!#lists.isEmpty(albaranes)}" style="overflow-x:auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:60px;">ID</th>
+                    <th>Proveedor</th>
+                    <th>Nº Albarán</th>
+                    <th>Fecha</th>
+                    <th>Líneas</th>
+                    <th>Confianza</th>
+                    <th>Importado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="albaran : ${albaranes}">
+                    <td class="mono text-muted" th:text="${albaran.id}"></td>
+                    <td><span class="fw-bold" th:text="${albaran.proveedorBruto}">—</span></td>
+                    <td class="mono" th:text="${albaran.NAlbaranBruto}">—</td>
+                    <td class="mono text-muted"
+                        th:text="${albaran.fechaBruto != null ? #temporals.format(albaran.fechaBruto, 'dd/MM/yyyy') : '—'}"></td>
+                    <td><span class="count-badge" th:text="${#lists.size(albaran.lineas)}">0</span></td>
+                    <td>
+                            <span class="pill"
+                                  th:if="${albaran.confianzaMedia != null}"
+                                  th:classappend="${albaran.confianzaMedia >= 0.8} ? ' pill-green' : (${albaran.confianzaMedia >= 0.5} ? ' pill-alias' : ' pill-red')"
+                                  th:text="${#numbers.formatDecimal(albaran.confianzaMedia, 1, 2)}"></span>
+                    </td>
+                    <td class="text-muted mono" style="font-size:11px;"
+                        th:text="${albaran.fechaCreacion != null ? #temporals.format(albaran.fechaCreacion, 'dd/MM HH:mm') : '—'}"></td>
+                    <td class="text-center">
+                        <div class="d-flex align-center gap-8" style="justify-content:center;">
+                            <a th:href="@{/admin/albaranes/bruto/{id}(id=${albaran.id})}" class="btn btn-primary btn-sm">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                </svg>
+                                Procesar
+                            </a>
+                            <form th:action="@{/admin/albaranes/eliminar/{id}(id=${albaran.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('¿Eliminar albarán?')">
+                                <button type="submit" class="icon-btn icon-btn-danger">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${#lists.isEmpty(albaranes)}" class="empty-state">
+            <div class="empty-state-icon">✅</div>
+            <div class="empty-state-title">Todo procesado</div>
+        </div>
+    </div>
+</div>
+
+</html>

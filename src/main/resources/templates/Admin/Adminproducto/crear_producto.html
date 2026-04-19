@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Admin/layout/_layout}"
+      lang="es">
+
+<head><title>Crear Producto</title></head>
+
+<th:block layout:fragment="breadcrumb">Nuevo Producto</th:block>
+
+<th:block layout:fragment="topbar-actions">
+    <a th:href="@{/admin/productos}" class="btn btn-ghost btn-sm">← Volver al listado</a>
+</th:block>
+
+<div layout:fragment="content">
+
+    <div class="home-hero anim-1">
+        <div class="home-hero-inner">
+            <div>
+                <div class="home-hero-greeting">Gestión de Inventario</div>
+                <h1 class="home-hero-title">
+                    <span>Nuevo Producto</span>
+                </h1>
+                <p class="home-hero-sub">
+                    Define los atributos base del producto. Si el valor que escribes no existe, el sistema lo creará automáticamente.
+                </p>
+            </div>
+            <div class="home-hero-badge">
+                <div class="home-hero-badge-dot" style="background: var(--primary);"></div>
+                Alta de referencia
+            </div>
+        </div>
+    </div>
+
+    <div class="form-page-wrapper anim-2">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <span class="dot" style="background: var(--primary);"></span>
+                    Configuración del producto
+                </span>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/productos/guardar}" method="post" enctype="multipart/form-data"
+                      id="productoForm" onsubmit="return validarFormulario()">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label class="form-label" for="categoriaInput">
+                                Categoría <span class="req">*</span>
+                            </label>
+                            <div class="searchable-select-wrapper">
+                                <div style="position:relative;">
+                                    <input type="text" class="form-input" id="categoriaInput"
+                                           autocomplete="off" spellcheck="false"
+                                           placeholder="Ej: Camisetas…"
+                                           aria-autocomplete="list" aria-expanded="false">
+                                    <button type="button" class="ss-clear" id="categoriaInputClear" tabindex="-1">×</button>
+                                </div>
+                                <input type="hidden" name="categoria" id="categoriaHidden">
+                                <div class="searchable-dropdown" id="categoriaDropdown" role="listbox"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="modeloInput">
+                                Modelo <span class="req">*</span>
+                            </label>
+                            <div class="searchable-select-wrapper">
+                                <div style="position:relative;">
+                                    <input type="text" class="form-input" id="modeloInput"
+                                           autocomplete="off" spellcheck="false"
+                                           placeholder="Ej: Oversize 2026…"
+                                           aria-autocomplete="list" aria-expanded="false">
+                                    <button type="button" class="ss-clear" id="modeloInputClear" tabindex="-1">×</button>
+                                </div>
+                                <input type="hidden" name="modelo" id="modeloHidden">
+                                <div class="searchable-dropdown" id="modeloDropdown" role="listbox"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="generoInput">
+                                Género <span class="req">*</span>
+                            </label>
+                            <div class="searchable-select-wrapper">
+                                <div style="position:relative;">
+                                    <input type="text" class="form-input" id="generoInput"
+                                           autocomplete="off" spellcheck="false"
+                                           placeholder="Ej: Hombre…"
+                                           aria-autocomplete="list" aria-expanded="false">
+                                    <button type="button" class="ss-clear" id="generoInputClear" tabindex="-1">×</button>
+                                </div>
+                                <input type="hidden" name="genero" id="generoHidden">
+                                <div class="searchable-dropdown" id="generoDropdown" role="listbox"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="subcategoriaInput">
+                                Subcategoría
+                                <span style="font-weight:400; color:var(--text-muted); text-transform:none;">(opcional)</span>
+                            </label>
+                            <div class="searchable-select-wrapper">
+                                <div style="position:relative;">
+                                    <input type="text" class="form-input" id="subcategoriaInput"
+                                           autocomplete="off" spellcheck="false"
+                                           placeholder="Ej: Básicas…"
+                                           aria-autocomplete="list" aria-expanded="false">
+                                    <button type="button" class="ss-clear" id="subcategoriaInputClear" tabindex="-1">×</button>
+                                </div>
+                                <input type="hidden" name="subcategoria" id="subcategoriaHidden">
+                                <div class="searchable-dropdown" id="subcategoriaDropdown" role="listbox"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group form-group-full">
+                            <label class="form-label" for="fichaTecnica">Ficha técnica</label>
+                            <input type="text" class="form-input" name="fichaTecnica" id="fichaTecnica"
+                                   placeholder="Ej: Algodón 100%, 180g…">
+                        </div>
+
+                        <div class="form-group form-group-full">
+                            <label class="form-label" for="descripcion">Descripción</label>
+                            <textarea class="form-input" name="descripcion" id="descripcion"
+                                      placeholder="Describe brevemente las características del producto…"
+                                      style="min-height: 100px; resize: vertical;"></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions" style="margin-top:32px; padding-top: 24px; border-top: 1px solid var(--border-light);">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                <polyline points="17 21 17 13 7 13 7 21"/>
+                                <polyline points="7 3 7 8 15 8"/>
+                            </svg>
+                            Guardar producto
+                        </button>
+                        <a th:href="@{/admin/productos}" class="btn btn-ghost btn-lg">Cancelar</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/searchable-field.js}" defer></script>
+    <script th:src="@{/js/crear-producto.js}" defer></script>
+</th:block>
+
+</html>q

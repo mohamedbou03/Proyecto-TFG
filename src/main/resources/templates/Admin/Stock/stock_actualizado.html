@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Admin/layout/_layout}"
+      lang="es">
+
+<head><title>Stock Actualizado · Admin</title></head>
+
+<th:block layout:fragment="breadcrumb">Stock Actualizado</th:block>
+
+<th:block layout:fragment="topbar-actions">
+    <a th:href="@{/admin/albaranes/subir}" class="btn btn-ghost btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Subir otro albarán
+    </a>
+    <a th:href="@{/admin/stock}" class="btn btn-primary btn-sm">
+        Ver stock completo
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+    </a>
+</th:block>
+
+<th:block layout:fragment="hero-content">
+    <div class="hero-greeting-top" th:text="'Procesamiento completado #' + ${albaran.getNAlbaran()}">Procesamiento</div>
+    <h1 class="hero-title-top"><span>Stock Actualizado</span></h1>
+</th:block>
+
+<th:block layout:fragment="hero-badge">
+    <div class="hero-badge-top">
+        <div class="badge-dot-top" style="background: var(--green); box-shadow: 0 0 8px var(--green);"></div>
+        Entrada registrada
+    </div>
+</th:block>
+
+<div layout:fragment="content">
+
+    <!-- Banner de éxito unificado -->
+    <div class="banner banner-success anim-1 mb-24">
+        <div class="banner-icon">✔</div>
+        <div>
+            <div class="banner-title">Entrada completada</div>
+            <div class="banner-sub">Las existencias del proveedor <strong th:text="${albaran.getProveedor()}"></strong> han sido registradas correctamente.</div>
+        </div>
+        <div class="banner-badge" th:text="${albaran.getNAlbaran()}"></div>
+    </div>
+
+    <!-- Estadísticas con estilo home -->
+    <div class="home-stats anim-2 mb-24">
+        <div class="hs-card">
+            <div class="hs-label">Proveedor</div>
+            <div class="hs-value" style="color: var(--text);" th:text="${albaran.getProveedor()}">—</div>
+            <div class="hs-sub">Origen</div>
+        </div>
+        <div class="hs-card">
+            <div class="hs-label">Líneas procesadas</div>
+            <div class="hs-value green" th:text="${lineasEntrada}">0</div>
+            <div class="hs-sub">En este albarán</div>
+        </div>
+        <div class="hs-card">
+            <div class="hs-label">Unidades añadidas</div>
+            <div class="hs-value green" th:text="${unidadesEntrada}">0</div>
+            <div class="hs-sub">Nuevas existencias</div>
+        </div>
+        <div class="hs-card">
+            <div class="hs-label">Total en stock</div>
+            <div class="hs-value blue" th:text="${totalUnidades}">0</div>
+            <div class="hs-sub">Inventario global</div>
+        </div>
+    </div>
+
+    <!-- Tabla de detalle de entrada -->
+    <div class="table-card anim-3">
+        <div class="card-header">
+            <span class="card-title">
+                <span class="dot" style="background: var(--green);"></span>
+                Detalle de la entrada
+            </span>
+            <span class="count-badge" th:text="${lineasEntrada} + ' líneas'"></span>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Categoría</th>
+                    <th>Subcategoría</th>
+                    <th>Modelo</th>
+                    <th>Color</th>
+                    <th>Talla</th>
+                    <th>Género</th>
+                    <th class="text-center" style="min-width:160px;">Entrada / Stock total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${lineasConStock}">
+                    <td><span class="pill pill-cat" th:text="${item.categoria}"></span></td>
+                    <td>
+                        <span class="pill pill-sub"
+                              th:if="${item.subcategoria != null and !#strings.isEmpty(item.subcategoria)}"
+                              th:text="${item.subcategoria}"></span>
+                        <span class="text-muted"
+                              th:unless="${item.subcategoria != null and !#strings.isEmpty(item.subcategoria)}">—</span>
+                    </td>
+                    <td><span class="mono fw-medium" th:text="${item.modelo}">—</span></td>
+                    <td><span class="pill pill-color" th:text="${item.color}">—</span></td>
+                    <td><span class="pill pill-talla" th:text="${item.talla}">—</span></td>
+                    <td><span class="pill pill-genero" th:text="${item.genero}">—</span></td>
+                    <td>
+                        <div class="qty-wrapper" style="justify-content:center;">
+                            <span class="col-entrada" th:text="'+' + ${item.cantidadEntrada}">+0</span>
+                            <span class="qty-separator">/</span>
+                            <span th:if="${item.stockTotal == 0}" class="col-total zero" th:text="${item.stockTotal}">0</span>
+                            <span th:if="${item.stockTotal > 0 and item.stockTotal <= item.stockCritico}" class="col-total low" th:text="${item.stockTotal}">0</span>
+                            <span th:if="${item.stockTotal > item.stockCritico}" class="col-total ok" th:text="${item.stockTotal}">0</span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</html>

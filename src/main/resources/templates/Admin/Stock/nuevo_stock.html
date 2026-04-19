@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Admin/layout/_layout}"
+      lang="es">
+
+<head><title>Nuevo Stock · Admin</title></head>
+
+<th:block layout:fragment="breadcrumb">Nuevo Stock</th:block>
+
+<th:block layout:fragment="topbar-actions">
+    <a th:href="@{/admin/stock}" class="btn btn-ghost btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Volver al Stock
+    </a>
+</th:block>
+
+<th:block layout:fragment="hero-content">
+    <div class="hero-greeting-top">Alta de Inventario</div>
+    <h1 class="hero-title-top"><span>Nuevo registro de stock</span></h1>
+</th:block>
+
+<th:block layout:fragment="hero-badge">
+    <div class="hero-badge-top">
+        <div class="badge-dot-top" style="background: var(--green); box-shadow: 0 0 8px var(--green);"></div>
+        Gestión de Existencias
+    </div>
+</th:block>
+
+<div layout:fragment="content">
+
+    <div class="alert-info anim-1 mb-24">
+        Busca la variante de producto, verifica que no tenga stock asignado y define la <strong>cantidad inicial</strong> para su puesta a la venta.
+    </div>
+
+    <div class="alert alert-error anim-1 mb-24" th:if="${param.error != null and param.error[0] == 'duplicado'}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <div>
+            <strong>Ya existe un registro de stock para esta variante.</strong>
+            Selecciona una variante diferente o gestiona el stock existente desde el listado.
+        </div>
+    </div>
+
+    <div class="table-card anim-2 mb-24" id="pasoSeleccion">
+        <div class="table-toolbar">
+            <div class="d-flex align-center gap-8">
+                <div style="width:7px; height:7px; background:var(--green); border-radius:50%;"></div>
+                <span class="stat-label" style="margin:0;">Paso 1 — Selecciona la variante</span>
+            </div>
+            <span class="count-badge" id="nsCount">Cargando…</span>
+        </div>
+
+        <div style="padding:20px;">
+            <div class="ns-search-bar mb-20">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input type="text" id="nsSearchInput" autocomplete="off" spellcheck="false" placeholder="Busca por modelo, color, talla, categoría, género…">
+                <button type="button" id="nsSearchClear" class="ns-search-clear">×</button>
+            </div>
+
+            <div class="attr-filters">
+                <div class="attr-filter-group searchable-select-wrapper">
+                    <label>Modelo</label>
+                    <div class="ss-input-row">
+                        <input type="text" id="inputModelo" class="form-input ss-input" autocomplete="off" placeholder="Todos" oninput="onAttrInput(this,'modelo')" onfocus="onAttrFocus(this,'modelo')" onblur="onAttrBlur('modelo')">
+                        <button type="button" class="ss-clear-btn" onclick="limpiarFiltroAttr('modelo')">×</button>
+                    </div>
+                    <div class="searchable-dropdown" id="ddModelo"></div>
+                </div>
+                <div class="attr-filter-group searchable-select-wrapper">
+                    <label>Categoría</label>
+                    <div class="ss-input-row">
+                        <input type="text" id="inputCategoria" class="form-input ss-input" autocomplete="off" placeholder="Todas" oninput="onAttrInput(this,'categoria')" onfocus="onAttrFocus(this,'categoria')" onblur="onAttrBlur('categoria')">
+                        <button type="button" class="ss-clear-btn" onclick="limpiarFiltroAttr('categoria')">×</button>
+                    </div>
+                    <div class="searchable-dropdown" id="ddCategoria"></div>
+                </div>
+                <div class="attr-filter-group searchable-select-wrapper">
+                    <label>Color</label>
+                    <div class="ss-input-row">
+                        <input type="text" id="inputColor" class="form-input ss-input" autocomplete="off" placeholder="Todos" oninput="onAttrInput(this,'color')" onfocus="onAttrFocus(this,'color')" onblur="onAttrBlur('color')">
+                        <button type="button" class="ss-clear-btn" onclick="limpiarFiltroAttr('color')">×</button>
+                    </div>
+                    <div class="searchable-dropdown" id="ddColor"></div>
+                </div>
+                <div class="attr-filter-group searchable-select-wrapper">
+                    <label>Talla</label>
+                    <div class="ss-input-row">
+                        <input type="text" id="inputTalla" class="form-input ss-input" autocomplete="off" placeholder="Todas" oninput="onAttrInput(this,'talla')" onfocus="onAttrFocus(this,'talla')" onblur="onAttrBlur('talla')">
+                        <button type="button" class="ss-clear-btn" onclick="limpiarFiltroAttr('talla')">×</button>
+                    </div>
+                    <div class="searchable-dropdown" id="ddTalla"></div>
+                </div>
+            </div>
+
+            <div class="ns-filter-meta">
+                <div class="active-tags" id="nsActiveTags"></div>
+                <button type="button" class="ns-clear-all" onclick="limpiarTodosFiltros()">× Limpiar filtros</button>
+            </div>
+
+            <div id="variantesLista" style="border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; max-height:350px; overflow-y:auto; margin-top:16px;"></div>
+        </div>
+    </div>
+
+    <div class="stock-form-panel anim-3" id="stockFormPanel" style="display:none;">
+        <div class="panel-titulo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+            </svg>
+            Paso 2 — Definir cantidades
+        </div>
+
+        <div class="variante-seleccionada-info" id="varianteSeleccionadaInfo"></div>
+
+        <form th:action="@{/admin/stock/crear}" method="post" id="formCrearStock">
+            <input type="hidden" name="varianteId" id="varianteIdInput" value="">
+
+            <div class="stock-form-grid">
+                <div class="form-group">
+                    <label class="form-label">Cantidad inicial <span class="text-muted">(mín. 0)</span></label>
+                    <input type="number" class="form-input" name="cantidad" id="cantidad" min="0" value="0" required>
+                    <span class="text-muted" style="font-size:11px;">Unidades disponibles actualmente.</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Stock mínimo <span class="text-muted">(alerta)</span></label>
+                    <input type="number" class="form-input" name="stockCritico" id="stockCritico" min="0" value="5">
+                    <span class="text-muted" style="font-size:11px;">Nivel para marcar como crítico.</span>
+                </div>
+            </div>
+
+            <div id="validacionMsg" style="display:none; margin-top:12px;" class="alert alert-error">
+                <span id="validacionTexto"></span>
+            </div>
+
+            <div class="form-actions mt-24">
+                <button type="submit" class="btn btn-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/>
+                    </svg>
+                    Crear registro de stock
+                </button>
+                <button type="button" class="btn btn-ghost" onclick="cancelarSeleccion()">Cancelar selección</button>
+            </div>
+        </form>
+    </div>
+
+    <script th:inline="javascript">
+        const VARIANTES_DATA = /*[[${variantesJson}]]*/ [];
+    </script>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/nuevo_stock.js}" defer></script>
+</th:block>
+
+</html>

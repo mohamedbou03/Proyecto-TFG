@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Admin/layout/_layout}"
+      lang="es">
+
+<head><title>Editar Variante · Admin</title></head>
+
+<th:block layout:fragment="breadcrumb">Editar Variante</th:block>
+
+<th:block layout:fragment="topbar-actions">
+    <a th:href="@{/admin/productos/{id}/variantes/ver(id=${producto.id})}"
+       class="btn btn-ghost btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Volver a variantes
+    </a>
+</th:block>
+
+<th:block layout:fragment="hero-content">
+    <div class="hero-greeting-top"
+         th:text="'Producto: ' + ${producto.modelo.getNombreModelo()}">
+        Producto: Modelo
+    </div>
+    <h1 class="hero-title-top"><span>Editar Variante</span></h1>
+</th:block>
+
+<th:block layout:fragment="hero-badge">
+    <div class="hero-badge-top">
+        <div class="badge-dot-top" style="background: var(--blue); box-shadow: 0 0 8px var(--blue);"></div>
+        Edición de SKU
+    </div>
+</th:block>
+
+<div layout:fragment="content">
+
+    <div class="alert-info anim-1 mb-24">
+        Modifica las propiedades de esta combinación específica. Los cambios afectarán al <strong>precio y atributos</strong> del SKU seleccionado.
+    </div>
+
+    <div class="form-page-wrapper anim-2">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <span class="dot" style="background: var(--blue);"></span>
+                    Datos de la variante
+                </span>
+            </div>
+            <div class="card-body">
+
+                <div th:if="${errorMensaje}" class="alert alert-error mb-16"
+                     th:text="${errorMensaje}"></div>
+
+                <form th:action="@{/admin/productos/{idProducto}/variantes/editar/{idVariante}(idProducto=${producto.id}, idVariante=${variante.id})}"
+                      method="post" id="varianteForm" onsubmit="return validarFormulario()">
+
+                    <input type="hidden" name="id" th:value="${variante.id}"/>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label class="form-label" for="colorInput">
+                                Color <span class="req">*</span>
+                            </label>
+                            <div class="searchable-select-wrapper">
+                                <div style="position:relative;">
+                                    <input type="text" class="form-input" id="colorInput"
+                                           autocomplete="off" spellcheck="false"
+                                           placeholder="Ej: Rojo, Negro…"
+                                           th:value="${variante.color != null ? variante.color.nombreColor : ''}"
+                                           aria-autocomplete="list" aria-expanded="false">
+                                    <button type="button" class="ss-clear" id="colorInputClear" tabindex="-1">×</button>
+                                </div>
+                                <input type="hidden" name="colorNombre" id="colorHidden"
+                                       th:value="${variante.color != null ? variante.color.nombreColor : ''}">
+                                <div class="searchable-dropdown" id="colorDropdown" role="listbox"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="tallaInput">
+                                Talla <span class="req">*</span>
+                            </label>
+                            <div class="searchable-select-wrapper">
+                                <div style="position:relative;">
+                                    <input type="text" class="form-input" id="tallaInput"
+                                           autocomplete="off" spellcheck="false"
+                                           placeholder="Ej: M, L, XL…"
+                                           th:value="${variante.talla != null ? variante.talla.nombreTalla : ''}"
+                                           aria-autocomplete="list" aria-expanded="false">
+                                    <button type="button" class="ss-clear" id="tallaInputClear" tabindex="-1">×</button>
+                                </div>
+                                <input type="hidden" name="tallaNombre" id="tallaHidden"
+                                       th:value="${variante.talla != null ? variante.talla.nombreTalla : ''}">
+                                <div class="searchable-dropdown" id="tallaDropdown" role="listbox"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="precio">
+                                Precio (€) <span class="req">*</span>
+                            </label>
+                            <input type="number" class="form-input"
+                                   id="precio" name="precio"
+                                   th:value="${variante.precio}"
+                                   step="0.01" min="0" required/>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions" style="margin-top:32px; padding-top: 24px; border-top: 1px solid var(--border-light);">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                <polyline points="17 21 17 13 7 13 7 21"/>
+                                <polyline points="7 3 7 8 15 8"/>
+                            </svg>
+                            Guardar cambios
+                        </button>
+                        <a th:href="@{/admin/productos/{id}/variantes/ver(id=${producto.id})}"
+                           class="btn btn-ghost btn-lg">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/searchable-field.js}" defer></script>
+    <script th:src="@{/js/crear-variante.js}" defer></script>
+</th:block>
+
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Admin/layout/_layout}"
+      lang="es">
+
+<head>
+    <title>Normalización · Admin</title>
+</head>
+
+<th:block layout:fragment="breadcrumb">Confirmación de Normalización</th:block>
+
+<th:block layout:fragment="topbar-actions">
+    <a th:href="@{/admin/albaranes/bruto/{id}(id=${albaran.id})}" class="btn btn-ghost btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Volver
+    </a>
+</th:block>
+
+<th:block layout:fragment="hero-content">
+    <div class="hero-greeting-top" th:text="'Normalización de Albarán #' + ${albaran.id}">Normalización</div>
+    <h1 class="hero-title-top"><span>Revisión de Datos</span></h1>
+</th:block>
+
+<th:block layout:fragment="hero-badge">
+    <div class="hero-badge-top">
+        <div class="badge-dot-top" style="background: var(--blue-accent);"></div>
+        Pendiente de validación
+    </div>
+</th:block>
+
+<th:block layout:fragment="pdf-sidebar-extra">
+    <a th:href="@{'/ver-pdf/' + ${albaran.direccionAlbaran}}"
+       target="_blank"
+       class="pdf-sidebar"
+       title="Abrir PDF original">
+        <svg class="pdf-sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span class="pdf-sidebar-text">Documento Original</span>
+    </a>
+</th:block>
+
+<div layout:fragment="content">
+    <div class="norm-page-container">
+
+        <form th:action="@{/admin/albaranes/guardar_normalizado}" method="post" th:object="${albaran}">
+            <input type="hidden" th:field="*{id}"/>
+            <input type="hidden" th:field="*{proveedorBruto}"/>
+            <input type="hidden" th:field="*{NAlbaranBruto}"/>
+            <input type="hidden" th:field="*{fechaBruto}"/>
+            <input type="hidden" th:field="*{direccionAlbaran}"/>
+
+            <div class="card anim-1 mb-24">
+                <div class="card-header">
+                    <span class="card-title"><span class="dot"></span>Datos Generales</span>
+                </div>
+                <div class="card-body">
+                    <div class="norm-meta-grid">
+                        <div>
+                            <div class="field-label">Proveedor
+                                <small class="text-muted">(Detectado: <span th:text="${albaran.proveedorBruto}"></span>)</small>
+                            </div>
+                            <input type="text" class="input-normalizado" style="max-width:260px; margin-top:4px; text-align: center;"
+                                   th:field="*{proveedor}" required
+                                   th:list="'provSug'"
+                                   th:classappend="${proveedorNormalizado?.estado != null ? 'estado-' + #strings.toLowerCase(proveedorNormalizado.estado) : ''}"/>
+                            <datalist id="provSug">
+                                <option th:each="s : ${proveedorNormalizado?.sugerencias}" th:value="${s}"></option>
+                            </datalist>
+                            <div th:if="${proveedorNormalizado?.estado != null}"
+                                 class="badge-estado"
+                                 th:classappend="'badge-' + ${proveedorNormalizado.estado.name().toLowerCase()}"
+                                 th:text="${proveedorNormalizado.estado.name()}"></div>
+                        </div>
+                        <div>
+                            <div class="field-label">Nº Albarán</div>
+                            <div class="mono fw-bold mt-8" th:text="${albaran.getNAlbaranBruto()}"></div>
+                        </div>
+                        <div>
+                            <div class="field-label">Fecha</div>
+                            <div class="mono fw-bold mt-8" th:text="${#temporals.format(albaran.fechaBruto, 'dd/MM/yyyy')}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card anim-2">
+                <div class="card-header">
+                    <span class="card-title"><span class="dot"></span>Líneas a normalizar</span>
+                    <span class="count-badge" th:text="${#lists.size(albaran.lineas)} + ' líneas'"></span>
+                </div>
+
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Cantidad</th>
+                            <th>Modelo</th>
+                            <th>Referencia</th>
+                            <th>Categoría</th>
+                            <th>Subcategoría</th>
+                            <th>Color</th>
+                            <th>Talla</th>
+                            <th>Género</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="linea, iterStat : ${albaran.lineas}" th:classappend="${linea.errorNormalizacion} ? ' error-linea' : ''">
+                            <input type="hidden" th:field="*{lineas[__${iterStat.index}__].id}"/>
+                            <input type="hidden" th:field="*{lineas[__${iterStat.index}__].cantidadBruto}"/>
+                            <input type="hidden" th:field="*{lineas[__${iterStat.index}__].modeloBruto}"/>
+                            <input type="hidden" th:field="*{lineas[__${iterStat.index}__].referenciaBruto}"/>
+                            <input type="hidden" th:field="*{lineas[__${iterStat.index}__].categoriaBruto}"/>
+                            <input type="hidden" th:field="*{lineas[__${iterStat.index}__].subcategoriaBruto}"/>
+                            <input type="hidden" th:field="*{lineas[__${iterStat.index}__].colorBruto}"/>
+                            <input type="hidden" th:field="*{lineas[__${iterStat.index}__].tallaBruto}"/>
+                            <input type="hidden" th:field="*{lineas[__${iterStat.index}__].generoBruto}"/>
+
+                            <!-- CANTIDAD -->
+                            <td style="text-align: right;">
+                                <div class="bruto-box" th:text="${linea.cantidadBruto}"></div>
+                                <div style="text-align: right;">
+                                <input type="number" class="input-normalizado" style="text-align: center;" th:field="*{lineas[__${iterStat.index}__].cantidad}" min="0" required/>
+                                </div>
+                                    <div th:if="${linea.errorNormalizacion}" class="error-msg" th:text="${linea.mensajeError}"></div>
+                            </td>
+
+                            <!-- MODELO -->
+                            <td style="text-align: right;">
+                                <div class="bruto-box" th:text="${linea.modeloBruto}"></div>
+                                <input type="text" class="input-normalizado" style="text-align: center;" th:field="*{lineas[__${iterStat.index}__].modelo}" required
+                                       th:list="'mSug_' + ${iterStat.index}"
+                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.modelo?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].modelo.estado) : ''}"/>
+                                <datalist th:id="'mSug_' + ${iterStat.index}">
+                                    <option th:each="s : ${normalizaciones[iterStat.index]?.modelo?.sugerencias}" th:value="${s}"></option>
+                                </datalist>
+                                <div th:if="${normalizaciones[iterStat.index]?.modelo?.estado != null}"
+                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.modelo?.estado?.name().toLowerCase()}"
+                                     th:text="${normalizaciones[iterStat.index]?.modelo?.estado?.name()}"></div>
+                            </td>
+
+                            <!-- REFERENCIA -->
+                            <td style="text-align: right;">
+                                <div class="bruto-box" th:text="${linea.referenciaBruto}"></div>
+                                <input type="text" class="input-normalizado" style="text-align: center;" th:field="*{lineas[__${iterStat.index}__].referencia}"/>
+                            </td>
+
+                            <!-- CATEGORÍA -->
+                            <td style="text-align: right;">
+                                <div class="bruto-box" th:text="${linea.categoriaBruto}"></div>
+                                <input type="text" class="input-normalizado" style="text-align: center;" th:field="*{lineas[__${iterStat.index}__].categoria}" required
+                                       th:list="'catSug_' + ${iterStat.index}"
+                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.categoria?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].categoria.estado) : ''}"/>
+                                <datalist th:id="'catSug_' + ${iterStat.index}">
+                                    <option th:each="s : ${normalizaciones[iterStat.index]?.categoria?.sugerencias}" th:value="${s}"></option>
+                                </datalist>
+                                <div th:if="${normalizaciones[iterStat.index]?.categoria?.estado != null}"
+                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.categoria?.estado?.name().toLowerCase()}"
+                                     th:text="${normalizaciones[iterStat.index]?.categoria?.estado?.name()}"></div>
+                            </td>
+
+                            <!-- SUBCATEGORÍA -->
+                            <td style="text-align: right;">
+                                <div class="bruto-box" th:text="${linea.subcategoriaBruto}"></div>
+                                <input type="text" class="input-normalizado" style="text-align: center;" th:field="*{lineas[__${iterStat.index}__].subcategoria}"
+                                       th:list="'sSug_' + ${iterStat.index}"
+                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.subcategoria?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].subcategoria.estado) : ''}"/>
+                                <datalist th:id="'sSug_' + ${iterStat.index}">
+                                    <option th:each="s : ${normalizaciones[iterStat.index]?.subcategoria?.sugerencias}" th:value="${s}"></option>
+                                </datalist>
+                                <div th:if="${normalizaciones[iterStat.index]?.subcategoria?.estado != null}"
+                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.subcategoria?.estado?.name().toLowerCase()}"
+                                     th:text="${normalizaciones[iterStat.index]?.subcategoria?.estado?.name()}"></div>
+                            </td>
+
+                            <!-- COLOR -->
+                            <td style="text-align: right;">
+                                <div class="bruto-box" th:text="${linea.colorBruto}"></div>
+                                <input type="text" class="input-normalizado" style="text-align: center;" th:field="*{lineas[__${iterStat.index}__].color}" required
+                                       th:list="'colSug_' + ${iterStat.index}"
+                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.color?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].color.estado) : ''}"/>
+                                <datalist th:id="'colSug_' + ${iterStat.index}">
+                                    <option th:each="s : ${normalizaciones[iterStat.index]?.color?.sugerencias}" th:value="${s}"></option>
+                                </datalist>
+                                <div th:if="${normalizaciones[iterStat.index]?.color?.estado != null}"
+                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.color?.estado?.name().toLowerCase()}"
+                                     th:text="${normalizaciones[iterStat.index]?.color?.estado?.name()}"></div>
+                            </td>
+
+                            <!-- TALLA -->
+                            <td style="text-align: right;">
+                                <div class="bruto-box" th:text="${linea.tallaBruto}"></div>
+                                <input type="text" class="input-normalizado" style="text-align: center;" th:field="*{lineas[__${iterStat.index}__].talla}" required
+                                       th:list="'tSug_' + ${iterStat.index}"
+                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.talla?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].talla.estado) : ''}"/>
+                                <datalist th:id="'tSug_' + ${iterStat.index}">
+                                    <option th:each="s : ${normalizaciones[iterStat.index]?.talla?.sugerencias}" th:value="${s}"></option>
+                                </datalist>
+                                <div th:if="${normalizaciones[iterStat.index]?.talla?.estado != null}"
+                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.talla?.estado?.name().toLowerCase()}"
+                                     th:text="${normalizaciones[iterStat.index]?.talla?.estado?.name()}"></div>
+                            </td>
+
+                            <!-- GÉNERO -->
+                            <td style="text-align: right;">
+                                <div class="bruto-box" th:text="${linea.generoBruto}"></div>
+                                <input type="text" class="input-normalizado" style="text-align: center;" th:field="*{lineas[__${iterStat.index}__].genero}" required
+                                       th:list="'gSug_' + ${iterStat.index}"
+                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.genero?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].genero.estado) : ''}"/>
+                                <datalist th:id="'gSug_' + ${iterStat.index}">
+                                    <option th:each="s : ${normalizaciones[iterStat.index]?.genero?.sugerencias}" th:value="${s}"></option>
+                                </datalist>
+                                <div th:if="${normalizaciones[iterStat.index]?.genero?.estado != null}"
+                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.genero?.estado?.name().toLowerCase()}"
+                                     th:text="${normalizaciones[iterStat.index]?.genero?.estado?.name()}"></div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="form-actions anim-3">
+                <button type="submit" class="btn btn-success btn-lg">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Confirmar y Guardar en Stock
+                </button>
+                <a th:href="@{/admin/albaranes/bruto/{id}(id=${albaran.id})}" class="btn btn-ghost">Cancelar y Volver</a>
+            </div>
+        </form>
+    </div>
+</div>
+</html>

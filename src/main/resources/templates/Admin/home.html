@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Admin/layout/_layout}"
+      lang="es">
+
+<head>
+    <title>Inicio · Kronos Kore Admin</title>
+</head>
+
+<th:block layout:fragment="breadcrumb">Inicio</th:block>
+
+<th:block layout:fragment="hero-content">
+    <div class="hero-greeting-top">Panel de Control</div>
+    <h1 class="hero-title-top">Bienvenido a <span>Kronos Kore</span></h1>
+</th:block>
+
+<th:block layout:fragment="hero-badge">
+    <div class="hero-badge-top">
+        <div class="badge-dot-top" style="background: var(--primary); box-shadow: 0 0 8px var(--primary);"></div>
+        Sistema Operativo
+    </div>
+</th:block>
+
+<div layout:fragment="content">
+
+    <div class="home-stats anim-1 mb-24">
+        <div class="hs-card">
+            <div class="hs-label">Albaranes pendientes</div>
+            <div class="hs-value yellow" th:text="${statsAlbaranesPendientes ?: '0'}">0</div>
+            <div class="hs-sub">Por validar</div>
+        </div>
+        <div class="hs-card">
+            <div class="hs-label">Referencias en stock</div>
+            <div class="hs-value blue" th:text="${statsReferencias ?: '0'}">0</div>
+            <div class="hs-sub">Líneas activas</div>
+        </div>
+        <div class="hs-card">
+            <div class="hs-label">Stock crítico</div>
+            <div class="hs-value red" th:text="${statsStockCritico ?: '0'}">0</div>
+            <div class="hs-sub">Bajo mínimo</div>
+        </div>
+        <div class="hs-card">
+            <div class="hs-label">Productos activos</div>
+            <div class="hs-value green" th:text="${statsProductos ?: '0'}">0</div>
+            <div class="hs-sub">En catálogo</div>
+        </div>
+    </div>
+
+    <div class="home-section anim-2">
+        <div class="home-section-header">
+            <span class="home-section-title">Gestión de Módulos</span>
+            <div class="home-section-line"></div>
+        </div>
+
+        <div class="home-grid home-grid-5">
+
+            <a th:href="@{/admin/albaranes/subir}" class="mod-card accent-blue">
+                <div class="mod-card-header">
+                    <div class="mod-icon blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </div>
+                    <div class="mod-arrow">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="mod-card-title">Subir Albarán</div>
+                <div class="mod-card-desc">Importación mediante OCR automático de PDF e imágenes.</div>
+                <div class="mod-card-footer"><span class="mod-tag blue">OCR</span></div>
+            </a>
+
+            <a th:href="@{/admin/albaranes/pendientes}" class="mod-card accent-yellow">
+                <div class="mod-card-header">
+                    <div class="mod-icon yellow">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                    </div>
+                    <div class="mod-arrow">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="mod-card-title">Pendientes</div>
+                <div class="mod-card-desc">Revisión y validación de documentos procesados.</div>
+                <div class="mod-card-footer"><span class="mod-tag yellow">Validar</span></div>
+            </a>
+
+            <a th:href="@{/admin/stock/nuevo}" class="mod-card accent-green">
+                <div class="mod-card-header">
+                    <div class="mod-icon green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                    </div>
+                    <div class="mod-arrow">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="mod-card-title">Entrada Manual</div>
+                <div class="mod-card-desc">Registro rápido de stock sin documento digitalizado.</div>
+                <div class="mod-card-footer"><span class="mod-tag green">Manual</span></div>
+            </a>
+
+            <a th:href="@{/admin/stock}" class="mod-card accent-cyan">
+                <div class="mod-card-header">
+                    <div class="mod-icon cyan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                    </div>
+                    <div class="mod-arrow">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="mod-card-title">Inventario</div>
+                <div class="mod-card-desc">Control de niveles, avisos de stock bajo y movimientos.</div>
+                <div class="mod-card-footer"><span class="mod-tag cyan">Control</span></div>
+            </a>
+
+            <a th:href="@{/admin/productos}" class="mod-card accent-blue">
+                <div class="mod-card-header">
+                    <div class="mod-icon blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                    </div>
+                    <div class="mod-arrow">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="mod-card-title">Productos</div>
+                <div class="mod-card-desc">Gestión del catálogo maestro, variantes y precios.</div>
+                <div class="mod-card-footer"><span class="mod-tag blue">Maestro</span></div>
+            </a>
+
+        </div>
+    </div>
+</div>
+
+</html>

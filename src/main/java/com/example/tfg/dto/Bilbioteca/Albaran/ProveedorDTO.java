@@ -2,8 +2,6 @@ package com.example.tfg.dto.Bilbioteca.Albaran;
 
 
 import com.example.tfg.enums.EstadoNormalizacion;
-import com.example.tfg.model.Bilbioteca.Atributos.albaran.Proveedor;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Categoria;
 import lombok.Getter;
 import lombok.Setter;
 

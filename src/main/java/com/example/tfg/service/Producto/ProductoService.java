@@ -1,18 +1,18 @@
 package com.example.tfg.service.Producto;
 
 import com.example.tfg.dto.ProductoDto;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Categoria;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Genero;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Modelo;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Subcategoria;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Categoria;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Genero;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Modelo;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Subcategoria;
 import com.example.tfg.model.Producto.Producto;
 import com.example.tfg.repository.Producto.ProductoRepository;
 import com.example.tfg.repository.Producto.ProductoVarianteRepository;
 import com.example.tfg.service.Albaran.StockService;
-import com.example.tfg.service.Bilbioteca.Normalizacion.Atributos.Producto.CategoriaService;
-import com.example.tfg.service.Bilbioteca.Normalizacion.Atributos.Producto.GeneroService;
-import com.example.tfg.service.Bilbioteca.Normalizacion.Atributos.Producto.ModeloService;
-import com.example.tfg.service.Bilbioteca.Normalizacion.Atributos.Producto.SubcategoriaService;
+import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.CategoriaService;
+import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.GeneroService;
+import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.ModeloService;
+import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.SubcategoriaService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

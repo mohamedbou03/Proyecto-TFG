@@ -1,9 +1,9 @@
 package com.example.tfg.model.Producto;
 
 import com.example.tfg.model.Albaran.Stock;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Color;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Genero;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Talla;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Color;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Genero;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Talla;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

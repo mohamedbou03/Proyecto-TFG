@@ -1,11 +1,10 @@
 package com.example.tfg.controller;
 
 import com.example.tfg.dto.ProductoDto;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.*;
 import com.example.tfg.model.Producto.Producto;
-import com.example.tfg.repository.Bilbioteca.Atributos.Producto.*;
+import com.example.tfg.repository.Biblioteca.Atributos.Producto.*;
 import com.example.tfg.repository.Producto.ProductoRepository;
-import com.example.tfg.service.Bilbioteca.Normalizacion.Atributos.Producto.*;
+import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.*;
 import com.example.tfg.service.Producto.ProductoService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

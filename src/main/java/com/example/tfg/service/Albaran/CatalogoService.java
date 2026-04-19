@@ -2,16 +2,16 @@ package com.example.tfg.service.Albaran;
 
 import com.example.tfg.model.Albaran.Albaran;
 import com.example.tfg.model.Albaran.AlbaranLinea;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Categoria;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Color;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Modelo;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Talla;
-import com.example.tfg.service.Bilbioteca.Normalizacion.Atributos.Albaran.ProveedorService;
-import com.example.tfg.service.Bilbioteca.Normalizacion.Atributos.Producto.*;
-import com.example.tfg.service.Bilbioteca.Normalizacion.alias.CategoriaAliasService;
-import com.example.tfg.service.Bilbioteca.Normalizacion.alias.ColorAliasService;
-import com.example.tfg.service.Bilbioteca.Normalizacion.alias.ModeloAliasService;
-import com.example.tfg.service.Bilbioteca.Normalizacion.alias.TallaAliasService;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Categoria;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Color;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Modelo;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Talla;
+import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Albaran.ProveedorService;
+import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.*;
+import com.example.tfg.service.Biblioteca.Normalizacion.alias.CategoriaAliasService;
+import com.example.tfg.service.Biblioteca.Normalizacion.alias.ColorAliasService;
+import com.example.tfg.service.Biblioteca.Normalizacion.alias.ModeloAliasService;
+import com.example.tfg.service.Biblioteca.Normalizacion.alias.TallaAliasService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 

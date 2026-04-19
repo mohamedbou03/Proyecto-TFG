@@ -1,9 +1,9 @@
 package com.example.tfg.repository.Producto;
 
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Categoria;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Genero;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Modelo;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Subcategoria;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Categoria;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Genero;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Modelo;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Subcategoria;
 import com.example.tfg.model.Producto.Producto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

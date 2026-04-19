@@ -1,9 +1,9 @@
 package com.example.tfg.repository.Producto;
 
 import com.example.tfg.dto.ProductoVarianteDto;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Color;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Genero;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Talla;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Color;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Genero;
+import com.example.tfg.model.Biblioteca.Atributos.producto.Talla;
 import com.example.tfg.model.Producto.Producto;
 import com.example.tfg.model.Producto.ProductoVariante;
 import org.springframework.data.jpa.repository.JpaRepository;

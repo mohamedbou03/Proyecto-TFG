@@ -5,7 +5,7 @@ import com.example.tfg.dto.Bilbioteca.Producto.*;
 import com.example.tfg.model.Albaran.Albaran;
 import com.example.tfg.model.Albaran.AlbaranLinea;
 import com.example.tfg.repository.Albaran.AlbaranRepository;
-import com.example.tfg.service.Bilbioteca.Normalizacion.NormalizacionService;
+import com.example.tfg.service.Biblioteca.Normalizacion.NormalizacionService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

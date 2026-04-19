@@ -1,7 +1,6 @@
 package com.example.tfg.dto.Bilbioteca.Producto;
 
 import com.example.tfg.enums.EstadoNormalizacion;
-import com.example.tfg.model.Bilbioteca.Atributos.producto.Color;
 import lombok.Getter;
 import lombok.Setter;
 

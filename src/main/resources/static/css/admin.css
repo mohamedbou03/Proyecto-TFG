@@ -60,7 +60,7 @@
 
     /* ─ Sidebar & Topbar (Sincronizadas) ─ */
     --sidebar-bg:    #0b1828;
-    --sidebar-width: 180px;
+    --sidebar-width: 144px;
     --sidebar-text:  #7fa0c0;
     --sidebar-hover: rgba(255,255,255,.06);
     --sidebar-active:#1565f0;
@@ -72,13 +72,13 @@
     --font-sans:     'Barlow', sans-serif;
     --font-mono:     'JetBrains Mono', monospace;
 
-    --radius-sm:     3px;
-    --radius:        5px;
-    --radius-lg:     7px;
+    --radius-sm:     8px;
+    --radius:        19px;
+    --radius-lg:     19px;
     --shadow-sm:     0 1px 4px rgba(13,27,62,.07);
     --shadow:        0 4px 18px rgba(13,27,62,.10);
     --shadow-lg:     0 10px 36px rgba(13,27,62,.16);
-} /* <--- Asegúrate de que esta llave esté cerrada */
+}
 
 /* ── BASE ── */
 html, body { height: 100%; }
@@ -128,7 +128,7 @@ a { text-decoration: none; color: inherit; }
 /* Logo principal — PNG transparente sobre fondo oscuro */
 .sidebar-main-logo {
     width: 100%;
-    max-width: 190px;
+    max-width: 50px;
     height: auto;
     max-height: 88px;
     object-fit: contain;
@@ -218,9 +218,9 @@ a { text-decoration: none; color: inherit; }
 .sidebar-powered {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 5px;
+    align-items: flex-start;
 }
+
 
 .sidebar-powered-label {
     font-size: 9px;
@@ -265,8 +265,8 @@ a { text-decoration: none; color: inherit; }
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 32px;
-    height: 80px;
+    padding: 0px 32px;
+    height: 94px;
     background: var(--sidebar-bg);
     border-bottom: 1px solid rgba(255,255,255,.06);
     position: sticky;
@@ -274,11 +274,6 @@ a { text-decoration: none; color: inherit; }
     z-index: 100;
 }
 
-.topbar-left-hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
 .topbar-right-group {
     display: flex;
     align-items: center;
@@ -323,7 +318,7 @@ a { text-decoration: none; color: inherit; }
 }
 /* ── PAGE CONTENT ── */
 .page-content {
-    padding: 28px;
+    padding: 18px;
     flex: 1;
     animation: fadeUp .35s ease both;
 }
@@ -385,7 +380,7 @@ a { text-decoration: none; color: inherit; }
 }
 
 .stat-label {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .8px;
@@ -464,10 +459,17 @@ a { text-decoration: none; color: inherit; }
     white-space: nowrap;
     line-height: 1;
 }
+.btn-primary {
+    background: var(--blue);
+    color: white;
+    border: none;
+}
 
-.btn-primary { background: var(--gradient-blue); color: white; border: none; }
-.btn-primary:hover { background: var(--blue-hover); box-shadow: 0 4px 14px rgba(21,101,240,.35); transform: translateY(-1px); }
-
+.btn-primary:hover {
+    background: var(--blue-hover);   /* #0f4fd6 — ya lo tienes en los tokens */
+    box-shadow: 0 4px 14px rgba(8, 72, 186, .30);
+    transform: translateY(-1px);
+}
 .btn-success { background: var(--green); color: white; }
 .btn-success:hover { background: #15803d; box-shadow: 0 4px 12px rgba(22,163,74,.25); transform: translateY(-1px); }
 
@@ -480,7 +482,12 @@ a { text-decoration: none; color: inherit; }
 .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
 .btn-ghost:hover { background: var(--bg); color: var(--text); border-color: var(--border-strong); }
 
-.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: var(--radius-sm); }
+.btn-sm {
+    padding: 9px 18px;
+    font-size: 12px;
+    border-radius: var(--radius);
+}
+
 .btn-lg { padding: 12px 24px; font-size: 15px; }
 
 /* ── FILTERS ── */
@@ -633,7 +640,7 @@ thead th {
     color: var(--blue-accent);
     background: var(--text);
     border-bottom: 2px solid var(--blue);
-    text-align: center  ;
+    text-align: left;      /* <-- CAMBIO: de 'center' a 'left' */
     white-space: nowrap;
 }
 
@@ -649,19 +656,19 @@ tbody tr:hover { background: var(--blue-light); }
 tbody td {
     padding: 12px 18px;
     font-size: 13px;
-    text-align: center !important;
+    text-align: left !important;
     vertical-align: middle !important;}
+
 tbody td .d-flex {
-    justify-content: center !important;
-    align-items: center !important;
+    align-items: center !important; /* Mantenemos solo la alineación vertical si es necesaria */
 }
 
-.pill,
-.count-badge,
-.qty {
-    margin-left: auto;
-    margin-right: auto;
-}
+
+/*.pill,*/
+/*.count-badge,*/
+/*.qty {*/
+/*    margin-left: auto;*/
+/*}*/
 
 /* ── PILLS / BADGES ── */
 .pill {
@@ -1026,10 +1033,11 @@ textarea.form-input { min-height: 100px; resize: vertical; }
 /* Alinear verticalmente todos los botones dentro del contenedor */
 .table-actions-flex {
     display: flex;
-    align-items: center;          /* Centra verticalmente */
+    align-items: center;
     gap: 8px;
-    justify-content: center;
-}.icon-btn-danger:hover { background: var(--red-light); border-color: var(--red-mid); color: var(--red); }
+    justify-content: flex-start; /* Ya lo tenías, lo reforzamos */
+}
+.icon-btn-danger:hover { background: var(--red-light); border-color: var(--red-mid); color: var(--red); }
 
 /* ── UPLOAD Y ARCHIVOS ── */
 .upload-wrapper { width: 100%; max-width: 100%; }
@@ -1210,7 +1218,7 @@ col-total.ok {
     margin-bottom: 8px;
 }
 .hero-greeting-top {
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 1.2px;
     text-transform: uppercase;
@@ -1226,14 +1234,14 @@ col-total.ok {
     margin-bottom: 8px;
 }
 .hero-title-top {
-    font-size: 18px;
+    font-size: 22px;
     font-weight: 700;
     color: #ffffff;
     margin: 0;
 }
 
 .hero-title-top span {
-    background: var(--gradient-blue);
+    background: var(--blue-accent);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -1289,11 +1297,11 @@ col-total.ok {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: rgba(21,101,240,.1);
-    border: 1px solid rgba(21,101,240,.2);
-    border-radius: 12px;
-    padding: 4px 12px;
-    font-size: 11px;
+    background: rgba(21, 101, 240, .1);
+    border: 1px solid rgba(21, 101, 240, .2);
+    border-radius: 19px;
+    padding: 8px 16px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--blue-accent);
     white-space: nowrap;
@@ -1887,12 +1895,11 @@ col-total.ok {
     flex-shrink: 0;
 }
 
-
 .btn-logout {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 14px;
+    gap: 10px;
+    padding: 9px 18px;
     border-radius: var(--radius);
     font-family: var(--font-sans);
     font-size: 12px;
@@ -1902,7 +1909,7 @@ col-total.ok {
     cursor: pointer;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: transparent;
-    color: #ff4d4d; /* Un rojo suave para el logout */
+    color: #ff4d4d;
     transition: background .15s, border-color .15s, color .15s;
     white-space: nowrap;
     line-height: 1;
@@ -1912,7 +1919,7 @@ col-total.ok {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 14px;
+    padding: 9px 18px;
     border-radius: var(--radius);
     font-family: var(--font-sans);
     font-size: 12px;
@@ -2338,10 +2345,12 @@ body.login-page::after {
 .login-btn {
     width: 100%;
     height: 44px;
-    background: var(--gradient-blue);
+    background: var(--blue);
     border: none;
-    border-radius: var(--radius);
-    font-family: var(--font-sans);
+    border-radius: var(
+    --radius);
+    font-family: var(
+    --font-sans);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: .6px;
@@ -2685,8 +2694,8 @@ body.login-page::after {
     position: fixed; /* Esto hace que ignore el scroll y se quede pegado a la cámara */
     top: 0;
     left: 0;
-    width: 80vw;
-    height: 94vh;
+    width: 100%;
+    height: 100%;
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(8px); /* Efecto cristal para resaltar el mensaje */
     display: none; /* Se cambia a flex con JS */
@@ -2779,8 +2788,8 @@ body.login-page::after {
 }
 
 .toolbar-stat-label{
-    font-size: 10px;
-    text-transform: uppercase;
+    font-size: 13px;
+        text-transform: uppercase;
     color: var(--text-muted);
     font-weight: 600;
     letter-spacing: 0.5px;
@@ -2870,7 +2879,7 @@ table {
     table-layout: fixed;
     width: 100%; /* Opcional pero recomendable */
 }
-/* Luego defines anchos en los th */
+
 th:nth-child(1) { width: 15%; } /* Categoría */
 th:nth-child(2) { width: 12%; } /* Subcategoría */
 th:nth-child(3) { width: 15%; } /* Modelo */
@@ -2932,4 +2941,281 @@ input[type="number"].input-normalizado::-webkit-inner-spin-button {
 input[type="number"].input-normalizado {
     -moz-appearance: textfield; /* Firefox */
     appearance: textfield;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MEJORA RESPONSIVE PARA ALERTAS (Kronos Kore v1.0)
+   Asegura que los mensajes de éxito/error/advertencia
+   se vean bien en cualquier dispositivo.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Base mejorada para todas las alertas */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+    border-left: 6px solid transparent;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+}
+.alert-vertical {
+    flex-direction: column;   /* Apila los elementos verticalmente */
+    align-items: stretch;     /* Para que ocupen todo el ancho disponible */
+    width: 600px;             /* Ancho deseado (ajústalo) */
+    max-width: 100%;          /* Responsive */
+    margin-left: auto;
+    margin-right: auto;       /* Centrado opcional */
+}
+
+/* Icono dentro de alerta (si usas .alert-icon) */
+.alert .alert-icon {
+    font-size: 20px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* Contenido textual flexible */
+.alert > span:not(.alert-icon) {
+    flex: 1;
+}
+
+/* Cabecera de alerta (usada en algunas variantes) */
+.alert-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+/* Colores específicos (ya los tienes, los reforzamos) */
+.alert-success {
+    background: var(--green-light);
+    border-left-color: var(--green);
+    color: #0a3b1e;
+}
+
+.alert-error {
+    background: var(--red-light);
+    border-left-color: var(--red);
+    color: #6b1a1a;
+}
+
+.alert-warning {
+    background: var(--yellow-light);
+    border-left-color: var(--yellow);
+    color: #78350f;
+}
+
+.alert-info {
+    background: var(--blue-light);
+    border-left-color: var(--blue);
+    color: var(--blue);
+}
+
+/* ===== REGLAS RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .alert {
+        padding: 14px 16px;
+        font-size: 13px;
+        gap: 10px;
+    }
+
+    .alert .alert-icon {
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .alert {
+        padding: 12px 14px;
+        font-size: 12px;
+        flex-wrap: wrap;  /* Permite que el icono y texto se apilen si es necesario */
+    }
+
+    .alert .alert-icon {
+        margin-right: 0;
+        margin-bottom: 4px;
+    }
+
+    /* Asegurar que el texto ocupe todo el ancho si se va a otra línea */
+    .alert > span:not(.alert-icon) {
+        width: 100%;
+    }
+}
+
+/* Ajuste para alertas dentro de contenedores pequeños (ej: modales) */
+.modal-content .alert {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    font-size: 13px;
+}
+.btn-ghost-blue {
+    background: transparent;
+    color: var(--blue-accent);
+    border: 1px solid var(--blue-accent);
+    transition: all 0.15s;
+}
+
+.btn-ghost-blue:hover {
+    background: var(--blue-accent);
+    color: white;                    /* O el color que uses para texto sobre fondo oscuro */
+}
+
+/*    <!-- ESTILOS EXCLUSIVOS PARA CENTRADO TOTAL EN ESTA TABLA -->
+*/
+.tabla-normalizacion-centrada th,
+.tabla-normalizacion-centrada td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+.tabla-normalizacion-centrada .input-normalizado {
+    text-align: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+.tabla-normalizacion-centrada .bruto-box {
+    text-align: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+.tabla-normalizacion-centrada .badge-estado {
+    display: inline-block;
+    margin-left: auto;
+    margin-right: auto;
+}
+.tabla-normalizacion-centrada .error-msg {
+    text-align: center !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   TABLA NORMALIZACIÓN – CENTRADO TOTAL Y UNIFORMIDAD
+   ═══════════════════════════════════════════════════════════ */
+
+.tabla-normalizacion-centrada {
+    /* Hereda anchos de columna definidos globalmente si los hay */
+    table-layout: fixed;
+    width: 100%;
+}
+
+.tabla-normalizacion-centrada th,
+.tabla-normalizacion-centrada td {
+    text-align: center !important;
+    vertical-align: top !important;
+}
+
+/* Sobrescribe la alineación izquierda por defecto en celdas concretas */
+th.text-center,
+td.text-center {
+    text-align: center !important;
+}
+
+/* Aseguramos que tanto el texto bruto como los inputs ocupen el mismo ancho
+   y estén centrados horizontalmente */
+.tabla-normalizacion-centrada .bruto-box,
+.tabla-normalizacion-centrada .input-normalizado {
+    width: 100% !important;
+    max-width: 180px;          /* Ajusta según el ancho deseado para la columna */
+    box-sizing: border-box;
+    text-align: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    display: block;
+}
+
+/* El texto bruto debe mantener una altura mínima aunque esté vacío */
+.tabla-normalizacion-centrada .bruto-box {
+    min-height: 32px;          /* Altura similar a la de un input */
+    line-height: 32px;         /* Centrado vertical */
+    padding: 0 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background-color: #e2e8f0; /* Mantiene tu color original */
+    border-radius: var(--radius-sm);
+}
+
+/* Si el texto bruto está vacío, mostramos un guion para que no colapse */
+.tabla-normalizacion-centrada .bruto-box:empty::before {
+    content: "—";
+    opacity: 0.6;
+}
+
+/* Para el caso de que el texto bruto sea un espacio en blanco */
+.tabla-normalizacion-centrada .bruto-box:blank {
+    /* :blank no está soportado en todos los navegadores, usamos un enfoque alternativo */
+}
+
+/* Los inputs mantienen su altura estándar */
+.tabla-normalizacion-centrada .input-normalizado {
+    height: 36px;              /* Igual que otros inputs del sistema */
+    padding: 4px 8px;
+}
+
+/* Badges de estado (EXACTO, ALIAS, etc.) centrados */
+.tabla-normalizacion-centrada .badge-estado {
+    display: inline-block;
+    margin: 6px auto 0 auto;
+    text-align: center;
+}
+
+/* Mensajes de error también centrados */
+.tabla-normalizacion-centrada .error-msg {
+    text-align: center !important;
+    margin-top: 4px;
+}
+
+/* Opcional: si quieres que los datalists no afecten el centrado */
+.tabla-normalizacion-centrada datalist {
+    display: none;
+}
+
+/* ── VARIBLE PARA SINCRONIZAR ALTURA DE TOPBAR CON BARRA PDF ── */
+:root {
+    --topbar-height: 72px;   /* Valor por defecto (si usas la variante compacta) */
+}
+
+/* También puedes dejarlo en 105px por defecto y luego sobrescribir en .topbar-compact */
+
+/* ── TOPBAR COMPACTA ── */
+.topbar.topbar-compact {
+    height: var(--topbar-height, 72px);   /* 72px, cómodo para dos líneas de hero */
+}
+
+/* Ajustamos opcionalmente el padding interior si quieres reducir todavía más el espacio vertical */
+.topbar.topbar-compact .topbar-left-hero,
+.topbar.topbar-compact .topbar-actions {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* ── BARRA PDF SINCRONIZADA (usa la variable) ── */
+.pdf-sidebar {
+    top: var(--topbar-height, 64px);  /* Reemplaza el top: 64px fijo */
+    /* El resto de estilos permanece igual */
+}
+/* Alineación inferior para reducir margen interior en ciertas páginas */
+.topbar.bottom-aligned {
+    align-items: flex-end;        /* Baja todo el contenido hacia el borde inferior */
+    padding-bottom: 0;           /* Opcional: elimina cualquier padding inferior extra */
+}
+
+/* Asegura que los dos bloques (hero izquierdo y acciones derecha) bajen juntos */
+.topbar.bottom-aligned .topbar-left-hero,
+.topbar.bottom-aligned .topbar-actions {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* Si quieres un poco de respiración en la parte inferior, ajusta el padding inferior */
+.topbar.bottom-aligned {
+    padding-bottom: 8px;        /* Pequeño espacio para no pegarlo al borde del main */
 }

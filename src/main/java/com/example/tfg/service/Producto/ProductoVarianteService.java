@@ -1,7 +1,7 @@
 package com.example.tfg.service.Producto;
 
-import com.example.tfg.dto.ProductoDto;
-import com.example.tfg.dto.ProductoVarianteDto;
+import com.example.tfg.dto.ProductoDTO;
+import com.example.tfg.dto.ProductoVarianteDTO;
 import com.example.tfg.model.Albaran.AlbaranLinea;
 import com.example.tfg.model.Albaran.Stock;
 import com.example.tfg.model.Biblioteca.Atributos.producto.*;
@@ -124,12 +124,12 @@ public class ProductoVarianteService {
         return productoVarianteRepository.findProductoVarianteById(idVariante);
     }
 
-    public ProductoDto obtenerProductoDtoPorId(Integer id) {
+    public ProductoDTO obtenerProductoDtoPorId(Integer id) {
         // Trae el producto completo
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
 
-        ProductoDto dto = new ProductoDto();
+        ProductoDTO dto = new ProductoDTO();
         dto.setId(producto.getId());
         dto.setCategoria(producto.getCategoria().getNombreCategoria());
         dto.setSubcategoria(producto.getSubcategoria() != null ? producto.getSubcategoria().getNombreSubcategoria() : null);
@@ -147,7 +147,7 @@ public class ProductoVarianteService {
         return productoRepository.findByIdConModelo(id);
     }
 
-    public List<ProductoVarianteDto> getVariantesDtoByProductoId(Integer idProducto) {
+    public List<ProductoVarianteDTO> getVariantesDtoByProductoId(Integer idProducto) {
         return productoVarianteRepository.findVariantesDtoByProductoId(idProducto);
     }
 

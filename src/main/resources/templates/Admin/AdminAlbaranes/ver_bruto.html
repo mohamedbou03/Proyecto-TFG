@@ -17,7 +17,7 @@
     </a>
     <form th:action="@{/admin/albaranes/normalizar}" method="post" style="display:inline;">
         <input type="hidden" th:name="albaranId" th:value="${albaran.id}"/>
-        <button type="submit" class="btn btn-primary btn-sm">
+        <button type="submit" class="btn btn-sm btn-ghost-blue">
             Normalizar
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <path d="M5 12h14M12 5l7 7-7 7"/>
@@ -28,7 +28,7 @@
 
 <th:block layout:fragment="hero-content">
     <div class="hero-greeting-top" th:text="'Revisión de Extracción #' + ${albaran.id}">Revisión</div>
-    <h1 class="hero-title-top"><span>Albarán Bruto</span></h1>
+    <h1 class="hero-title-top">Albarán <span>Bruto</span></h1>
 </th:block>
 
 <th:block layout:fragment="hero-badge">
@@ -38,88 +38,116 @@
     </div>
 </th:block>
 
+<th:block layout:fragment="pdf-sidebar-extra">
+    <a th:href="@{'/ver-pdf/' + ${albaran.direccionAlbaran}}"
+       target="_blank"
+       class="pdf-sidebar"
+       title="Abrir PDF original">
+        <svg class="pdf-sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span class="pdf-sidebar-text">Documento Original</span>
+    </a>
+</th:block>
+
 <div layout:fragment="content">
 
-    <div class="alert-info anim-1 mb-24">
-        Revisa el contenido extraído mediante OCR y el listado de líneas detectadas antes de iniciar la normalización.
-    </div>
+    <div class="norm-page-container">
 
-    <div class="stats-grid anim-2 mb-24">
-        <div class="stat-card">
-            <div class="stat-label">Proveedor</div>
-            <div class="stat-value sm" th:text="${albaran.proveedorBruto}">—</div>
+        <div class="alert-info anim-1 mb-24">
+            Revisa el contenido extraído mediante OCR y el listado de líneas detectadas antes de iniciar la normalización.
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Nº Albarán</div>
-            <div class="stat-value sm mono" th:text="${albaran.NAlbaranBruto}">—</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Fecha</div>
-            <div class="stat-value sm mono" th:text="${albaran.fechaBruto}">—</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Líneas detectadas</div>
-            <div class="stat-value" th:text="${#lists.size(lineas)}">0</div>
-        </div>
-    </div>
 
-    <div class="card anim-3 mb-24">
-        <div class="card-header">
-            <span class="card-title">
-                <span class="dot" style="background: var(--blue);"></span>
-                Texto extraído (OCR)
-            </span>
+        <!-- Estadísticas con estilo hs-card (como en Stock Actualizado) -->
+        <div class="home-stats anim-2 mb-24">
+            <div class="hs-card">
+                <div class="hs-label">Proveedor</div>
+                <div class="hs-value" style="color: var(--text);" th:text="${albaran.proveedorBruto}">—</div>
+                <div class="hs-sub">Origen</div>
+            </div>
+            <div class="hs-card">
+                <div class="hs-label">Nº Albarán</div>
+                <div class="hs-value" style="color: var(--text);" th:text="${albaran.NAlbaranBruto}">—</div>
+                <div class="hs-sub">Identificador</div>
+            </div>
+            <div class="hs-card">
+                <div class="hs-label">Fecha</div>
+                <div class="hs-value" style="color: var(--text);" th:text="${albaran.fechaBruto}">—</div>
+                <div class="hs-sub">Documento</div>
+            </div>
+            <div class="hs-card">
+                <div class="hs-label">Líneas detectadas</div>
+                <div class="hs-value blue" th:text="${#lists.size(lineas)}">0</div>
+                <div class="hs-sub">En este albarán</div>
+            </div>
         </div>
-        <div class="card-body">
-            <pre class="ocr-pre" th:text="${albaran.textoCompleto}"></pre>
-        </div>
-    </div>
 
-    <div class="table-card anim-4">
-        <div class="card-header">
-            <span class="card-title">
-                <span class="dot" style="background: var(--primary);"></span>
-                Líneas del albarán
-            </span>
-            <span class="count-badge" th:text="${#lists.size(lineas)} + ' líneas'"></span>
+        <!-- OCR -->
+        <div class="card anim-3 mb-24">
+            <div class="card-header">
+                <div class="d-flex align-center gap-8">
+                    <div style="width:7px;height:7px;background:var(--blue);border-radius:50%;"></div>
+                    <span class="stat-label" style="margin:0;">Texto extraído (OCR)</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <pre class="ocr-pre" th:text="${albaran.textoCompleto}"></pre>
+            </div>
         </div>
-        <div style="overflow-x:auto;">
-            <table>
-                <thead>
-                <tr>
-                    <th>Cantidad</th>
-                    <th>Modelo</th>
-                    <th>Referencia</th>
-                    <th>Categoría</th>
-                    <th>Subcategoría</th>
-                    <th>Color</th>
-                    <th>Talla</th>
-                    <th>Género</th>
-                    <th class="text-center">Confianza</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="linea : ${lineas}">
-                    <td class="mono fw-bold" th:text="${linea.cantidadBruto}"></td>
-                    <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px;"
-                        th:text="${linea.modeloBruto}"></td>
-                    <td style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
-                        th:text="${linea.referenciaBruto}"></td>
-                    <td><span class="pill pill-cat" th:text="${linea.categoriaBruto}"></span></td>
-                    <td th:text="${linea.subcategoriaBruto}" class="text-muted"></td>
-                    <td><span class="pill pill-color" th:text="${linea.colorBruto}"></span></td>
-                    <td><span class="pill pill-talla" th:text="${linea.tallaBruto}"></span></td>
-                    <td th:text="${linea.generoBruto}"></td>
-                    <td class="text-center">
-                        <span class="pill"
-                              th:classappend="${linea.confianza != null and linea.confianza >= 0.8} ? ' pill-green' : ' pill-orange'"
-                              th:text="${linea.confianza != null ? #numbers.formatDecimal(linea.confianza,1,2) : '—'}"></span>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
 
+        <!-- Tabla de líneas -->
+        <div class="table-card anim-4">
+            <div class="card-header">
+                <div class="d-flex align-center gap-8">
+                    <div style="width:7px;height:7px;background:var(--blue);border-radius:50%;"></div>
+                    <span class="stat-label" style="margin:0;">Líneas Albarán</span>
+                </div>
+                <span class="count-badge" th:text="${#lists.size(lineas)} + ' líneas'"></span>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="tabla-normalizacion-centrada">
+                    <thead>
+                    <tr>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-center">Modelo</th>
+                        <th class="text-center">Referencia</th>
+                        <th class="text-center">Categoría</th>
+                        <th class="text-center">Subcategoría</th>
+                        <th class="text-center">Color</th>
+                        <th class="text-center">Talla</th>
+                        <th class="text-center">Género</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="linea : ${lineas}">
+                        <td><div class="bruto-box" th:text="${linea.cantidadBruto}"></div></td>
+                        <td><div class="bruto-box" th:text="${linea.modeloBruto}"></div></td>
+                        <td><div class="bruto-box" th:text="${linea.referenciaBruto}"></div></td>
+                        <td><div class="bruto-box" th:text="${linea.categoriaBruto}"></div></td>
+                        <td><div class="bruto-box" th:text="${linea.subcategoriaBruto}"></div></td>
+                        <td><div class="bruto-box" th:text="${linea.colorBruto}"></div></td>
+                        <td><div class="bruto-box" th:text="${linea.tallaBruto}"></div></td>
+                        <td><div class="bruto-box" th:text="${linea.generoBruto}"></div></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Mensajes flash -->
+        <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+            <span class="alert-icon">✓</span>
+            <span th:text="${mensajeExito}"></span>
+        </div>
+        <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+            <span class="alert-icon">✕</span>
+            <span th:text="${errorMensaje}"></span>
+        </div>
+
+    </div><!-- /norm-page-container -->
 </div>
+
 </html>

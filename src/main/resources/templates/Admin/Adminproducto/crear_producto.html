@@ -4,44 +4,59 @@
       layout:decorate="~{Admin/layout/_layout}"
       lang="es">
 
-<head><title>Crear Producto</title></head>
+<head><title>Crear Producto · Admin</title></head>
 
-<th:block layout:fragment="breadcrumb">Nuevo Producto</th:block>
+<!-- ① Hero en el topbar — igual que productos.html -->
+<th:block layout:fragment="hero-content">
+    <div class="hero-greeting-top">Gestión de Inventario</div>
+    <h1 class="hero-title-top"><span>Nuevo Producto</span></h1>
+</th:block>
 
+<!-- ② Badge en el topbar — igual que productos.html -->
+<th:block layout:fragment="hero-badge">
+    <div class="hero-badge-top">
+        <div class="badge-dot-top"
+             style="background: var(--primary); box-shadow: 0 0 8px var(--primary);"></div>
+        Alta de referencia
+    </div>
+</th:block>
+
+<!-- ③ Botón de acción en el topbar -->
 <th:block layout:fragment="topbar-actions">
     <a th:href="@{/admin/productos}" class="btn btn-ghost btn-sm">← Volver al listado</a>
 </th:block>
 
 <div layout:fragment="content">
 
-    <div class="home-hero anim-1">
-        <div class="home-hero-inner">
-            <div>
-                <div class="home-hero-greeting">Gestión de Inventario</div>
-                <h1 class="home-hero-title">
-                    <span>Nuevo Producto</span>
-                </h1>
-                <p class="home-hero-sub">
-                    Define los atributos base del producto. Si el valor que escribes no existe, el sistema lo creará automáticamente.
-                </p>
-            </div>
-            <div class="home-hero-badge">
-                <div class="home-hero-badge-dot" style="background: var(--primary);"></div>
-                Alta de referencia
-            </div>
-        </div>
+    <!-- Alertas flash -->
+    <div th:if="${mensajeAdvertencia}" class="alert alert-warning anim-1 mb-24">
+        <span class="alert-icon">⚠</span>
+        <span th:text="${mensajeAdvertencia}"></span>
+    </div>
+    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+        <span class="alert-icon">✓</span>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
     </div>
 
-    <div class="form-page-wrapper anim-2">
+    <!-- Formulario -->
+    <div class="form-page-wrapper anim-1">
         <div class="card">
             <div class="card-header">
                 <span class="card-title">
                     <span class="dot" style="background: var(--primary);"></span>
                     Configuración del producto
                 </span>
+                <p class="card-subtitle">
+                    Define los atributos base. Si el valor que escribes no existe, el sistema lo creará automáticamente.
+                </p>
             </div>
             <div class="card-body">
-                <form th:action="@{/admin/productos/guardar}" method="post" enctype="multipart/form-data"
+                <form th:action="@{/admin/productos/guardar}" method="post"
+                      enctype="multipart/form-data"
                       id="productoForm" onsubmit="return validarFormulario()">
 
                     <div class="form-grid">
@@ -130,16 +145,16 @@
 
                     </div>
 
-                    <div class="form-actions" style="margin-top:32px; padding-top: 24px; border-top: 1px solid var(--border-light);">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
                                 <polyline points="17 21 17 13 7 13 7 21"/>
                                 <polyline points="7 3 7 8 15 8"/>
                             </svg>
                             Guardar producto
                         </button>
-                        <a th:href="@{/admin/productos}" class="btn btn-ghost btn-lg">Cancelar</a>
+                        <a th:href="@{/admin/productos}" class="btn btn-ghost">Cancelar</a>
                     </div>
 
                 </form>
@@ -154,4 +169,4 @@
     <script th:src="@{/js/crear-producto.js}" defer></script>
 </th:block>
 
-</html>q
+</html>

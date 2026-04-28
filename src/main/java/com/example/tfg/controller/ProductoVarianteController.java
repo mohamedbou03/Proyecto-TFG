@@ -1,6 +1,6 @@
 package com.example.tfg.controller;
 
-import com.example.tfg.dto.ProductoVarianteDto;
+import com.example.tfg.dto.ProductoVarianteDTO;
 import com.example.tfg.model.Producto.Producto;
 import com.example.tfg.model.Producto.ProductoVariante;
 import com.example.tfg.repository.Biblioteca.Atributos.Producto.ColorRepository;
@@ -66,10 +66,10 @@ public class ProductoVarianteController {
                 ? producto.getModelo().getNombreModelo()
                 : "Sin modelo";
 
-        List<ProductoVarianteDto> variantes =
+        List<ProductoVarianteDTO> variantes =
                 productoVarianteService.getVariantesDtoByProductoId(idProducto);
 
-        Map<String, List<ProductoVarianteDto>> variantesPorColor =
+        Map<String, List<ProductoVarianteDTO>> variantesPorColor =
                 variantes.stream()
                         .collect(Collectors.groupingBy(
                                 v -> v.getColor() != null ? v.getColor() : "Sin color"
@@ -80,14 +80,14 @@ public class ProductoVarianteController {
         // exactamente los valores presentes en esta vista.
 
         List<String> colores = variantes.stream()
-                .map(ProductoVarianteDto::getColor)
+                .map(ProductoVarianteDTO::getColor)
                 .filter(Objects::nonNull)
                 .distinct()
                 .sorted()
                 .collect(Collectors.toList());
 
         List<String> tallas = variantes.stream()
-                .map(ProductoVarianteDto::getTalla)
+                .map(ProductoVarianteDTO::getTalla)
                 .filter(Objects::nonNull)
                 .distinct()
                 .sorted()
@@ -96,7 +96,7 @@ public class ProductoVarianteController {
         // NOTA: si ProductoVarianteDto no expone getGenero() directamente,
         // ajusta el getter al nombre correcto (p. ej. getNombreGenero()).
         List<String> generos = variantes.stream()
-                .map(ProductoVarianteDto::getGenero)
+                .map(ProductoVarianteDTO::getGenero)
                 .filter(Objects::nonNull)
                 .distinct()
                 .sorted()

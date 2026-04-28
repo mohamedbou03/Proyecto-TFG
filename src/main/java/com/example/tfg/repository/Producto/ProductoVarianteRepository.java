@@ -1,6 +1,6 @@
 package com.example.tfg.repository.Producto;
 
-import com.example.tfg.dto.ProductoVarianteDto;
+import com.example.tfg.dto.ProductoVarianteDTO;
 import com.example.tfg.model.Biblioteca.Atributos.producto.Color;
 import com.example.tfg.model.Biblioteca.Atributos.producto.Genero;
 import com.example.tfg.model.Biblioteca.Atributos.producto.Talla;
@@ -107,7 +107,7 @@ public interface ProductoVarianteRepository extends JpaRepository<ProductoVarian
 
     // DTO para listar variantes
     // DTO para listar variantes con STOCK INCLUIDO
-    @Query("SELECT new com.example.tfg.dto.ProductoVarianteDto(" +
+    @Query("SELECT new com.example.tfg.dto.ProductoVarianteDTO(" +
             "v.id, t.nombreTalla, v.precio, c.nombreColor, s.id, s.cantidad, s.stockCritico,v.activo,v.genero.nombreGenero) " +
             "FROM ProductoVariante v " +
             "JOIN v.talla t " +
@@ -115,7 +115,7 @@ public interface ProductoVarianteRepository extends JpaRepository<ProductoVarian
             "LEFT JOIN v.stock s " + // Hacemos join con la relación de stock
             "WHERE v.producto.id = :idProducto " +
             "ORDER BY v.id")
-    List<ProductoVarianteDto> findVariantesDtoByProductoId(@Param("idProducto") Integer idProducto);
+    List<ProductoVarianteDTO> findVariantesDtoByProductoId(@Param("idProducto") Integer idProducto);
 
     // Traer variante con todas las relaciones para evitar LazyInitializationException
     @Query("""

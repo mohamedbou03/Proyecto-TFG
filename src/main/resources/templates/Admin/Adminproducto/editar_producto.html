@@ -31,7 +31,7 @@
 
 <th:block layout:fragment="hero-content">
     <div class="hero-greeting-top" th:text="'Ficha de Producto ID: ' + ${producto.id}">Ficha de Producto</div>
-    <h1 class="hero-title-top"><span th:text="${producto.modelo}">Editar Producto</span></h1>
+    <h1 class="hero-title-top">Editar <span th:text="${producto.modelo}">Producto</span></h1>
 </th:block>
 
 <th:block layout:fragment="hero-badge">

@@ -21,7 +21,7 @@
 
 <th:block layout:fragment="hero-content">
     <div class="hero-greeting-top">Gestión de Documentos</div>
-    <h1 class="hero-title-top"><span>Albaranes Pendientes</span></h1>
+    <h1 class="hero-title-top">Albaranes <span>Pendientes</span></h1>
 </th:block>
 
 <th:block layout:fragment="hero-badge">
@@ -34,60 +34,60 @@
 <div layout:fragment="content">
 
     <div class="table-card anim-2">
-        <!-- Barra de herramientas: título, contador + filtro de fechas inline -->
+        <!-- Barra de herramientas -->
         <div class="table-toolbar" style="flex-wrap: wrap; gap: 12px;">
             <div class="d-flex align-center gap-8">
                 <div style="width:7px;height:7px;background:var(--yellow);border-radius:50%;"></div>
                 <span class="stat-label" style="margin:0;">Listado de entrada OCR</span>
                 <span class="count-badge" th:text="${#lists.size(albaranes)} + ' pendientes'">0</span>
             </div>
-            <!-- Filtro de fechas compacto -->
-            <form th:action="@{/admin/albaranes/pendientes}" method="get" class="d-flex align-center gap-8" style="margin-left: auto;">
-                <div class="filter-group" style="margin-bottom:0;">
-                    <label style="font-size:10px;">Desde</label>
+            <!-- Filtro de fechas con etiquetas en línea -->
+            <form th:action="@{/admin/albaranes/pendientes}" method="get" class="d-flex align-center gap-8" style="margin-left: auto; align-items: flex-end;">
+                <div class="filter-group" style="margin-bottom:0; display: flex; align-items: center; gap: 6px;">
+                    <label style="font-size:10px; margin-bottom:0; white-space: nowrap;">Desde</label>
                     <input type="date" name="fechaDesde" th:value="${fechaDesde}" class="form-input" style="width:130px; padding:5px 8px;">
                 </div>
-                <div class="filter-group" style="margin-bottom:0;">
-                    <label style="font-size:10px;">Hasta</label>
+                <div class="filter-group" style="margin-bottom:0; display: flex; align-items: center; gap: 6px;">
+                    <label style="font-size:10px; margin-bottom:0; white-space: nowrap;">Hasta</label>
                     <input type="date" name="fechaHasta" th:value="${fechaHasta}" class="form-input" style="width:130px; padding:5px 8px;">
                 </div>
-                <!-- Contenedor vertical para los botones -->
-                <div style="display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; gap: 6px;">
                     <button type="submit" class="btn btn-primary btn-sm" style="white-space: nowrap;">Filtrar</button>
                     <a th:href="@{/admin/albaranes/pendientes}" class="btn btn-ghost btn-sm" style="white-space: nowrap;">Limpiar</a>
                 </div>
-            </form>        </div>
+            </form>
+        </div>
 
         <!-- Tabla de albaranes -->
-        <div th:if="${!#lists.isEmpty(albaranes)}" style="overflow-x:auto;">
-            <table>
+        <div th:if="${!#lists.isEmpty(albaranes)}" style="overflow-x:auto; width:100%;">
+            <table style="width:100%;">
                 <thead>
                 <tr>
-                    <th style="width:60px;">ID</th>
-                    <th>Proveedor</th>
-                    <th>Nº Albarán</th>
-                    <th>Fecha</th>
-                    <th>Líneas</th>
-                    <th>Confianza</th>
-                    <th>Importado</th>
+                    <th class="text-center" style="width:60px;">ID</th>
+                    <th class="text-center">Proveedor</th>
+                    <th class="text-center">Nº Albarán</th>
+                    <th class="text-center">Fecha</th>
+                    <th class="text-center">Líneas</th>
+                    <th class="text-center">Confianza</th>
+                    <th class="text-center">Importado</th>
                     <th class="text-center">Acciones</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="albaran : ${albaranes}">
-                    <td class="mono text-muted" th:text="${albaran.id}"></td>
-                    <td><span class="fw-bold" th:text="${albaran.proveedorBruto}">—</span></td>
-                    <td class="mono" th:text="${albaran.NAlbaranBruto}">—</td>
-                    <td class="mono text-muted"
+                    <td class="mono text-muted text-center" th:text="${albaran.id}"></td>
+                    <td class="text-center"><span class="fw-bold" th:text="${albaran.proveedorBruto}">—</span></td>
+                    <td class="mono text-center" th:text="${albaran.NAlbaranBruto}">—</td>
+                    <td class="mono text-muted text-center"
                         th:text="${albaran.fechaBruto != null ? #temporals.format(albaran.fechaBruto, 'dd/MM/yyyy') : '—'}"></td>
-                    <td><span class="count-badge" th:text="${#lists.size(albaran.lineas)}">0</span></td>
-                    <td>
-                            <span class="pill"
-                                  th:if="${albaran.confianzaMedia != null}"
-                                  th:classappend="${albaran.confianzaMedia >= 0.8} ? ' pill-green' : (${albaran.confianzaMedia >= 0.5} ? ' pill-alias' : ' pill-red')"
-                                  th:text="${#numbers.formatDecimal(albaran.confianzaMedia, 1, 2)}"></span>
+                    <td class="text-center"><span class="count-badge" th:text="${#lists.size(albaran.lineas)}">0</span></td>
+                    <td class="text-center">
+                        <span class="pill"
+                              th:if="${albaran.confianzaMedia != null}"
+                              th:classappend="${albaran.confianzaMedia >= 0.8} ? ' pill-green' : (${albaran.confianzaMedia >= 0.5} ? ' pill-alias' : ' pill-red')"
+                              th:text="${#numbers.formatDecimal(albaran.confianzaMedia, 1, 2)}"></span>
                     </td>
-                    <td class="text-muted mono" style="font-size:11px;"
+                    <td class="text-muted mono text-center" style="font-size:11px;"
                         th:text="${albaran.fechaCreacion != null ? #temporals.format(albaran.fechaCreacion, 'dd/MM HH:mm') : '—'}"></td>
                     <td class="text-center">
                         <div class="d-flex align-center gap-8" style="justify-content:center;">
@@ -118,6 +118,16 @@
             <div class="empty-state-title">Todo procesado</div>
         </div>
     </div>
+</div>
+
+<!-- Mensajes flash -->
+<div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+    <span class="alert-icon">✓</span>
+    <span th:text="${mensajeExito}"></span>
+</div>
+<div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+    <span class="alert-icon">✕</span>
+    <span th:text="${errorMensaje}"></span>
 </div>
 
 </html>

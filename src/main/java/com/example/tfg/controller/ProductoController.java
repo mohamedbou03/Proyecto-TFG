@@ -1,6 +1,6 @@
 package com.example.tfg.controller;
 
-import com.example.tfg.dto.ProductoDto;
+import com.example.tfg.dto.ProductoDTO;
 import com.example.tfg.model.Producto.Producto;
 import com.example.tfg.repository.Biblioteca.Atributos.Producto.*;
 import com.example.tfg.repository.Producto.ProductoRepository;
@@ -10,9 +10,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 // Repositorios de color y talla — necesarios para los autocomplete de variantes
 // (las vistas de variante usan URLs relativas a /admin/productos/buscar/...)
@@ -120,20 +122,28 @@ public class ProductoController {
         return "Admin/Adminproducto/crear_producto";
     }
 
-
     @PostMapping("/guardar")
-    public String guardarProducto(@ModelAttribute ProductoDto productoDto,
-                                  @RequestParam(required = false) MultipartFile archivoImagen) {
-        productoService.guardarProductoDesdeDto(productoDto);
+    public String guardarProducto(@ModelAttribute ProductoDTO productoDto,
+                                  @RequestParam(required = false) MultipartFile archivoImagen,
+                                  RedirectAttributes redirectAttrs) {
+        Optional<String> error = productoService.guardarProductoDesdeDto(productoDto);
+
+        if (error.isPresent()) {
+            redirectAttrs.addFlashAttribute("errorMensaje", error.get());
+            return "redirect:/admin/productos/nuevo";
+        }
+
+        redirectAttrs.addFlashAttribute("mensajeExito", "Producto guardado correctamente.");
         return "redirect:/admin/productos";
     }
+
 
     @GetMapping("/editar/{id}")
     public String editarProducto(@PathVariable Integer id, Model model) {
         Producto producto = productoRepository.findByIdConDetalles(id);
         if (producto == null) return "redirect:/admin/productos";
 
-        ProductoDto dto = productoService.mapToDto(producto);
+        ProductoDTO dto = productoService.mapToDto(producto);
         model.addAttribute("producto", dto);
         model.addAttribute("categorias", categoriaRepository.findAll());
         model.addAttribute("modelos", modeloRepository.findAll());

@@ -157,6 +157,7 @@ public class StockService {
             this.buscarOcrear(productoVariante, linea.getCantidad());
         }
         albaran.setProcesado(true);
+        albaran.setNAlbaran(albaran.getNAlbaranBruto());
         albaranRepository.save(albaran);
     }
 

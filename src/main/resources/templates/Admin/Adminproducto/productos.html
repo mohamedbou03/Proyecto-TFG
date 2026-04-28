@@ -19,7 +19,7 @@
 
 <th:block layout:fragment="hero-content">
     <div class="hero-greeting-top">Gestión Centralizada</div>
-    <h1 class="hero-title-top"><span>Maestro de Productos</span></h1>
+    <h1 class="hero-title-top">Maestro de <span>Productos</span></h1>
 </th:block>
 
 <th:block layout:fragment="hero-badge">
@@ -30,8 +30,21 @@
 </th:block>
 
 <div layout:fragment="content">
+    <!-- Mensajes flash -->
+    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+        <span class="alert-icon">✓</span>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeAdvertencia}" class="alert alert-warning anim-1 mb-24">
+        <span class="alert-icon">⚠</span>
+        <span th:text="${mensajeAdvertencia}"></span>
+    </div>
+    <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
+    </div>
 
-    <!-- Filtros de búsqueda inteligente (conservados) -->
+    <!-- Filtros de búsqueda inteligente -->
     <div class="filters-card anim-1">
         <div class="filters-label">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -52,7 +65,7 @@
         </form>
     </div>
 
-    <!-- Tabla de productos con barra de herramientas unificada -->
+    <!-- Tabla de productos -->
     <div class="table-card anim-2">
         <div class="table-toolbar" style="flex-wrap: wrap; gap: 12px;">
             <div class="d-flex align-center gap-8">
@@ -61,7 +74,6 @@
                 <span class="count-badge" th:text="${#lists.size(productos)} + ' productos'">0</span>
             </div>
 
-            <!-- Estadísticas alineadas a la derecha, formato horizontal -->
             <div class="d-flex align-center gap-16" style="margin-left: auto;">
                 <div class="toolbar-stat">
                     <span class="toolbar-stat-label">Activos</span>
@@ -80,18 +92,18 @@
                 <thead>
                 <tr>
                     <th>Estado / Modelo</th>
-                    <th>Categoría</th>
-                    <th>Subcategoría</th>
-                    <th>Género</th>
-                    <th>Descripción</th>
+                    <th class="text-center">Categoría</th>
+                    <th class="text-center">Subcategoría</th>
+                    <th class="text-center">Género</th>
+                    <th class="text-center">Descripción</th>
                     <th class="text-center">Acciones</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="p : ${productos}" th:classappend="${p.activo ? '' : 'row-inactive'}">
-                    <!-- Celda Estado / Modelo alineada a la derecha -->
-                    <td style="text-align: right;">
-                        <div class="d-flex align-center gap-8" style="justify-content: flex-end;">
+                    <!-- Estado / Modelo (izquierda) -->
+                    <td>
+                        <div class="d-flex align-center gap-8" style="justify-content: flex-start;">
                             <div th:class="${p.activo ? 'status-light success' : 'status-light danger'}"></div>
                             <div style="text-align: left;">
                                 <strong class="mono" th:text="${p.modelo}">Modelo</strong>
@@ -99,15 +111,29 @@
                             </div>
                         </div>
                     </td>
-                    <td><span class="pill pill-cat" th:text="${p.categoria}"></span></td>
-                    <td>
-                        <span class="pill pill-sub" th:if="${p.subcategoria != null and !#strings.isEmpty(p.subcategoria)}" th:text="${p.subcategoria}"></span>
-                        <span class="text-muted" th:unless="${p.subcategoria != null and !#strings.isEmpty(p.subcategoria)}">—</span>
+
+                    <!-- Categoría (centrado) -->
+                    <td class="text-center">
+                        <div style="font-size:12px; font-weight:500;" th:text="${p.categoria}"></div>
                     </td>
-                    <td><span class="pill pill-genero" th:text="${p.genero}"></span></td>
-                    <td>
+
+                    <!-- Subcategoría (centrado) -->
+                    <td class="text-center">
+                        <div style="font-size:12px; font-weight:500;" th:if="${p.subcategoria != null and !#strings.isEmpty(p.subcategoria)}" th:text="${p.subcategoria}"></div>
+                        <span class="text-muted" style="font-size:12px;" th:unless="${p.subcategoria != null and !#strings.isEmpty(p.subcategoria)}">—</span>
+                    </td>
+
+                    <!-- Género (centrado) -->
+                    <td class="text-center">
+                        <div style="font-size:12px; font-weight:500;" th:text="${p.genero}"></div>
+                    </td>
+
+                    <!-- Descripción (centrado) -->
+                    <td class="text-center">
                         <div style="max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; color:var(--text-muted);" th:text="${p.descripcion}">—</div>
                     </td>
+
+                    <!-- Acciones (centrado) -->
                     <td class="text-center">
                         <div class="table-actions-flex" style="justify-content: center; gap: 8px;">
                             <!-- Activar / Desactivar -->
@@ -162,6 +188,10 @@
 
 <th:block layout:fragment="scripts">
     <script th:inline="javascript">
+        window.CSRF_TOKEN = {
+            parameterName: /*[[${_csrf.parameterName}]]*/ '_csrf',
+            token:          /*[[${_csrf.token}]]*/ ''
+        };
         window.FILTROS_CONFIG = {
             formId: 'filterForm',
             data: {
@@ -198,7 +228,7 @@
                         <div class="modal-desc">Esta acción no se puede deshacer.</div>
                         <div class="modal-actions">
                             <form id="deleteForm" method="post">
-                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                <input type="hidden" name="${window.CSRF_TOKEN.parameterName}" value="${window.CSRF_TOKEN.token}" />
                                 <button type="submit" class="btn btn-danger">Eliminar</button>
                             </form>
                             <button type="button" class="btn btn-ghost" onclick="closeDeleteModal()">Cancelar</button>
@@ -209,6 +239,11 @@
             }
             const form = document.getElementById('deleteForm');
             form.action = deleteUrl;
+            const csrfInput = form.querySelector('input[type="hidden"]');
+            if (csrfInput) {
+                csrfInput.name = window.CSRF_TOKEN.parameterName;
+                csrfInput.value = window.CSRF_TOKEN.token;
+            }
             const modalElement = document.getElementById('deleteModal');
             modalElement.style.display = 'flex';
             document.body.style.overflow = 'hidden';

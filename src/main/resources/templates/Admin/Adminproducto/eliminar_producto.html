@@ -19,7 +19,7 @@
 
 <th:block layout:fragment="hero-content">
     <div class="hero-greeting-top" th:text="'Confirmación de Seguridad ID: ' + ${producto.id}">Confirmación</div>
-    <h1 class="hero-title-top"><span>Eliminar Producto</span></h1>
+    <h1 class="hero-title-top">Eliminar <span>Producto</span></h1>
 </th:block>
 
 <th:block layout:fragment="hero-badge">
@@ -30,6 +30,21 @@
 </th:block>
 
 <th:block layout:fragment="content">
+
+    <!-- ==================== BLOQUE DE FEEDBACK KRONOS KORE ==================== -->
+    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+        <span class="alert-icon">✓</span>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeAdvertencia}" class="alert alert-warning anim-1 mb-24">
+        <span class="alert-icon">⚠</span>
+        <span th:text="${mensajeAdvertencia}"></span>
+    </div>
+    <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
+    </div>
+    <!-- ======================================================================= -->
 
     <div class="alert-info anim-1 mb-24">
         Estás a punto de borrar permanentemente la referencia <strong th:text="${producto.modelo}"></strong> y todas sus variantes asociadas.

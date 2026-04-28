@@ -29,9 +29,9 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer>, Jp
     @Query("SELECT p FROM Producto p WHERE LOWER(p.modelo.nombreModelo) LIKE LOWER(CONCAT('%', :nombre, '%'))")
     List<Producto> findByModeloContainingIgnoreCase(@Param("nombre") String nombre);
 
-    // Buscar producto por combinación única de relaciones
-    @Query("SELECT p FROM Producto p WHERE p.modelo.nombreModelo = :modelo AND p.categoria.nombreCategoria = :categoria AND p.subcategoria.nombreSubcategoria = :subcategoria AND p.genero.nombreGenero = :genero")
-    Producto findByModeloYCategoriaYSubcategoriaYGenero(
+    // Buscar producto por combinación única de relaciones (ahora devuelve Lista)
+    @Query("SELECT p FROM Producto p WHERE LOWER(p.modelo.nombreModelo) = LOWER(:modelo) AND LOWER(p.categoria.nombreCategoria) = LOWER(:categoria) AND LOWER(p.subcategoria.nombreSubcategoria) = LOWER(:subcategoria) AND LOWER(p.genero.nombreGenero) = LOWER(:genero)")
+    List<Producto> findByModeloYCategoriaYSubcategoriaYGenero(
             @Param("modelo") String modelo,
             @Param("categoria") String categoria,
             @Param("subcategoria") String subcategoria,
@@ -78,7 +78,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer>, Jp
     @Query("SELECT p FROM Producto p LEFT JOIN FETCH p.modelo WHERE p.id = :id")
     Producto findByIdConModelo(@Param("id") Integer id);
 
-    // ✅ BÚSQUEDA FILTRADA AVANZADA (CORREGIDA – busca término en más campos)
+    // ✅ BÚSQUEDA FILTRADA AVANZADA
     @Query("SELECT DISTINCT p FROM Producto p " +
             "LEFT JOIN FETCH p.modelo m " +
             "LEFT JOIN FETCH p.categoria c " +
@@ -104,7 +104,6 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer>, Jp
 
     long countByActivoTrue();
 
-    // En ProductoRepository.java
     @Query("SELECT DISTINCT p FROM Producto p " +
             "LEFT JOIN FETCH p.modelo m " +
             "LEFT JOIN FETCH p.categoria c " +

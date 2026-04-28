@@ -25,7 +25,8 @@
 
 <th:block layout:fragment="hero-content">
     <div class="hero-greeting-top" th:text="'Procesamiento completado #' + ${albaran.getNAlbaran()}">Procesamiento</div>
-    <h1 class="hero-title-top"><span>Stock Actualizado</span></h1>
+
+    <h1 class="hero-title-top"> Stock <span>Actualizado</span></h1>
 </th:block>
 
 <th:block layout:fragment="hero-badge">
@@ -44,7 +45,7 @@
             <div class="banner-title">Entrada completada</div>
             <div class="banner-sub">Las existencias del proveedor <strong th:text="${albaran.getProveedor()}"></strong> han sido registradas correctamente.</div>
         </div>
-        <div class="banner-badge" th:text="${albaran.getNAlbaran()}"></div>
+        <div class="banner-badge" th:text="${albaran.NAlbaran}"></div>
     </div>
 
     <!-- Estadísticas con estilo home -->
@@ -74,10 +75,10 @@
     <!-- Tabla de detalle de entrada -->
     <div class="table-card anim-3">
         <div class="card-header">
-            <span class="card-title">
-                <span class="dot" style="background: var(--green);"></span>
-                Detalle de la entrada
-            </span>
+            <div class="d-flex align-center gap-8">
+                <div style="width:7px;height:7px;background:var(--blue);border-radius:50%;"></div>
+                <span class="stat-label" style="margin:0;">Detalle de entrada</span>
+            </div>
             <span class="count-badge" th:text="${lineasEntrada} + ' líneas'"></span>
         </div>
         <div style="overflow-x:auto;">
@@ -95,18 +96,32 @@
                 </thead>
                 <tbody>
                 <tr th:each="item : ${lineasConStock}">
-                    <td><span class="pill pill-cat" th:text="${item.categoria}"></span></td>
+                    <!-- Categoría: texto plano -->
                     <td>
-                        <span class="pill pill-sub"
-                              th:if="${item.subcategoria != null and !#strings.isEmpty(item.subcategoria)}"
-                              th:text="${item.subcategoria}"></span>
-                        <span class="text-muted"
-                              th:unless="${item.subcategoria != null and !#strings.isEmpty(item.subcategoria)}">—</span>
+                        <span style="font-size:12px; font-weight:500;" th:text="${item.categoria}"></span>
                     </td>
-                    <td><span class="mono fw-medium" th:text="${item.modelo}">—</span></td>
-                    <td><span class="pill pill-color" th:text="${item.color}">—</span></td>
-                    <td><span class="pill pill-talla" th:text="${item.talla}">—</span></td>
-                    <td><span class="pill pill-genero" th:text="${item.genero}">—</span></td>
+                    <!-- Subcategoría: texto plano -->
+                    <td>
+                        <span style="font-size:12px; font-weight:500;" th:if="${item.subcategoria != null and !#strings.isEmpty(item.subcategoria)}" th:text="${item.subcategoria}"></span>
+                        <span style="font-size:12px; color:var(--text-muted);" th:unless="${item.subcategoria != null and !#strings.isEmpty(item.subcategoria)}">—</span>
+                    </td>
+                    <!-- Modelo: texto monoespaciado sin pastilla -->
+                    <td>
+                        <span class="mono fw-medium" th:text="${item.modelo}">—</span>
+                    </td>
+                    <!-- Color: texto plano -->
+                    <td>
+                        <span style="font-size:12px; font-weight:500;" th:text="${item.color}">—</span>
+                    </td>
+                    <!-- Talla: texto plano -->
+                    <td>
+                        <span style="font-size:12px; font-weight:500;" th:text="${item.talla}">—</span>
+                    </td>
+                    <!-- Género: texto plano -->
+                    <td>
+                        <span style="font-size:12px; font-weight:500;" th:text="${item.genero}">—</span>
+                    </td>
+                    <!-- Columna de stock (sin cambios) -->
                     <td>
                         <div class="qty-wrapper" style="justify-content:center;">
                             <span class="col-entrada" th:text="'+' + ${item.cantidadEntrada}">+0</span>

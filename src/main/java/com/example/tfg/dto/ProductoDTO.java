@@ -10,7 +10,7 @@ import java.util.Map;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ProductoDto {
+public class ProductoDTO {
 
     private Integer id;
 
@@ -32,9 +32,9 @@ public class ProductoDto {
     // Opcionales para la vista
     private Integer albumId;       // Para poder enlazar al álbum si se necesita
     private Integer numeroVariantes;// Número de variantes del producto
-    private Map<String, List<ProductoVarianteDto>> variantesPorColor;
+    private Map<String, List<ProductoVarianteDTO>> variantesPorColor;
 
-    public ProductoDto(Integer id, String categoria, String subcategoria, String modelo, String genero, boolean activo) {
+    public ProductoDTO(Integer id, String categoria, String subcategoria, String modelo, String genero, boolean activo) {
         this.id = id;
         this.categoria = categoria;
         this.subcategoria = subcategoria;

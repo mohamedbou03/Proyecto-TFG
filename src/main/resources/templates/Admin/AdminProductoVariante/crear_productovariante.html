@@ -6,21 +6,6 @@
 
 <head>
     <title>Nueva Variante · Admin</title>
-    <style>
-        .modal-overlay-fixed {
-            display: none;
-            position: fixed !important;
-            z-index: 999999 !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(6px);
-            align-items: center;
-            justify-content: center;
-        }
-    </style>
 </head>
 
 <th:block layout:fragment="breadcrumb">Nueva Variante</th:block>
@@ -40,7 +25,7 @@
          th:text="'Producto: ' + ${producto.modelo != null ? producto.modelo.nombreModelo : 'Sin modelo'}">
         Producto: Modelo
     </div>
-    <h1 class="hero-title-top"><span>Nueva Variante</span></h1>
+    <h1 class="hero-title-top">Nueva <span>Variante</span></h1>
 </th:block>
 
 <th:block layout:fragment="hero-badge">
@@ -51,6 +36,21 @@
 </th:block>
 
 <div layout:fragment="content">
+
+    <!-- ==================== BLOQUE DE FEEDBACK KRONOS KORE ==================== -->
+    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+        <span class="alert-icon">✓</span>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeAdvertencia}" class="alert alert-warning anim-1 mb-24">
+        <span class="alert-icon">⚠</span>
+        <span th:text="${mensajeAdvertencia}"></span>
+    </div>
+    <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
+    </div>
+    <!-- ======================================================================= -->
 
     <div class="alert-info anim-1 mb-24">
         Añade una combinación específica de <strong>color y talla</strong> para este modelo. El precio se aplicará individualmente a esta variante.
@@ -135,6 +135,7 @@
         </div>
     </div>
 
+    <!-- Modal específico para error duplicado (se conserva) -->
     <div id="errorModal" class="modal-overlay-fixed" th:if="${errorDuplicado != null}" style="display: flex !important;">
         <div class="modal-content anim-1" style="border: 1px solid rgba(255, 59, 48, 0.3);">
             <div class="modal-icon-destruct" style="color: var(--red); background: rgba(255, 59, 48, 0.1);">

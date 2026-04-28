@@ -18,7 +18,7 @@
 
 <th:block layout:fragment="hero-content">
     <div class="hero-greeting-top">Importación de Documentos</div>
-    <h1 class="hero-title-top"><span>Subir Albarán</span></h1>
+    <h1 class="hero-title-top">Subir <span>Albarán</span></h1>
 </th:block>
 
 <th:block layout:fragment="hero-badge">
@@ -29,7 +29,6 @@
 </th:block>
 
 <div layout:fragment="content">
-
     <div id="loader-container" style="display: none;">
         <div class="loader-particles">
             <span></span><span></span><span></span>
@@ -52,7 +51,13 @@
         </div>
     </div>
 
-    <div th:if="${esDuplicado}" class="alert alert-warning anim-1 mb-24">
+    <!-- BLOQUE DE MENSAJES FLASH (Éxito/Error) - Añadido por Kronos Kore v1.0 -->
+    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+        <span class="alert-icon">✓</span>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <!-- FIN BLOQUE -->
+    <div th:if="${esDuplicado}" class="alert alert-warning anim-1 mb-24 alert-vertical">
         <div class="alert-header">
             <span class="alert-icon">⚠</span>
             <strong>Albarán ya existente en el sistema</strong>
@@ -86,10 +91,10 @@
     <div th:if="${esDuplicado == null}" class="anim-2">
         <div class="card">
             <div class="card-header">
-                <span class="card-title">
-                    <span class="dot" style="background: var(--primary);"></span>
-                    Seleccionar archivo
-                </span>
+            <div class="d-flex align-center gap-8">
+                <div style="width:7px;height:7px;background:var(--blue);border-radius:50%;"></div>
+                <span class="stat-label" style="margin:0;">Listado de entrada OCR</span>
+            </div>
             </div>
             <div class="card-body">
                 <form th:action="@{/admin/albaranes/subir}" method="post" enctype="multipart/form-data" id="uploadForm">

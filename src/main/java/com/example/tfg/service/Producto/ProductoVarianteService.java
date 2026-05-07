@@ -81,7 +81,7 @@ public class ProductoVarianteService {
     public ProductoVariante obtenerOCrearDesdeLinea(AlbaranLinea linea) {
 
         Producto producto = productoService.buscarOcrear(linea.getCategoria(), linea.getModelo(), linea.getSubcategoria(), linea.getGenero());
-        ProductoVariante productoVariante = this.obtenerOcrear(producto, linea.getColor(), linea.getTalla(),  linea.getGenero(),linea.getSubcategoria());
+        ProductoVariante productoVariante = this.obtenerOcrear(producto, linea.getColor(), linea.getTalla(),  linea.getGenero(),linea.getCategoria());
 
         Stock stock = stockService.buscarOcrear(productoVariante, linea.getCantidad());
         productoVariante.setStock(stock);

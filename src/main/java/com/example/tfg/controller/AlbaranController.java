@@ -263,10 +263,6 @@ public class AlbaranController {
             return "Admin/Stock/stock_actualizado";
 
         } catch (Exception e) {
-            // --- Manejo de errores inesperados durante la confirmación ---
-            // Se recomienda loguear la excepción (comentado) sin mostrar detalles al usuario.
-            // log.error("Error al confirmar albarán ID: {}", albaranForm.getId(), e);
-
             model.addAttribute("errorMensaje", "Ha ocurrido un error inesperado...");
             e.printStackTrace();
             return "Admin/AdminAlbaranes/confirmacion_normalizacion";

@@ -97,6 +97,7 @@ public class CatalogoService {
                 ProveedorAlias nuevo = new ProveedorAlias();
                 nuevo.setProveedor(destino);
                 nuevo.setValorBruto(brutoNorm);
+                // ✅ NO ponemos nuevo.setId() - Hibernate lo genera automáticamente
                 proveedorAliasRepository.save(nuevo);
             } else if (!aliasExistente.getProveedor().getId().equals(destino.getId())) {
                 aliasExistente.setProveedor(destino);

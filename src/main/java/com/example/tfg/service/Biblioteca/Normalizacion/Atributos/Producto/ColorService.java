@@ -129,4 +129,8 @@ public class ColorService {
     public List <Color> findAll() {
         return colorRepository.findAll();
     }
+
+    public void eliminar(Color exactoBruto) {
+        colorRepository.delete(exactoBruto);
+    }
 }

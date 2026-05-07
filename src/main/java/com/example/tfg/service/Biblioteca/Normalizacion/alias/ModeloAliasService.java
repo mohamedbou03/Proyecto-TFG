@@ -16,15 +16,23 @@ public class ModeloAliasService {
 
     public void enlazarAliasExacto(Modelo modelo, String alias) {
         if (alias == null || alias.isBlank()) return;
-        String aliasLimpio = alias.trim();
+        String aliasLimpio = alias.trim().toUpperCase();
 
-        if (!aliasLimpio.equalsIgnoreCase(modelo.getNombreModelo()) &&
-                !modeloAliasRepository.existsByValorBruto(aliasLimpio)) {
+        // Si el alias es igual al nombre normalizado, no se guarda
+        if (aliasLimpio.equalsIgnoreCase(modelo.getNombreModelo())) return;
 
-            ModeloAlias modeloAlias = new ModeloAlias();
-            modeloAlias.setModelo(modelo);
-            modeloAlias.setValorBruto(aliasLimpio);
-            modeloAliasRepository.save(modeloAlias);
+        // Buscar alias existente con el mismo texto
+        ModeloAlias existente = modeloAliasRepository.findByValorBrutoIgnoreCase(aliasLimpio);
+        if (existente != null) {
+            // Actualizar el modelo al que apunta este alias
+            existente.setModelo(modelo);
+            modeloAliasRepository.save(existente);
+        } else {
+            // No existe, crear nuevo alias
+            ModeloAlias nuevo = new ModeloAlias();
+            nuevo.setModelo(modelo);
+            nuevo.setValorBruto(aliasLimpio);
+            modeloAliasRepository.save(nuevo);
         }
     }
 }

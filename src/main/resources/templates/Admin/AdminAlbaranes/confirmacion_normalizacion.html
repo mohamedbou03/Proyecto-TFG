@@ -6,12 +6,43 @@
 
 <head>
     <title>Normalización · Admin</title>
+
+    <!-- ESTILOS EXCLUSIVOS PARA ESTA VISTA -->
+    <style>
+        .proveedor-fila {
+            display: flex;
+            flex-direction: column;  /* Apila los boxes verticalmente */
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .proveedor-fila .bruto-box,
+        .proveedor-fila .input-normalizado {
+            width: 100%;             /* Ambos ocupan el mismo ancho */
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .tabla-normalizacion-centrada {
+            table-layout: auto !important;
+            width: 100% !important;
+        }
+        .tabla-normalizacion-centrada td {
+            text-align: left !important;
+            vertical-align: top !important;
+            white-space: nowrap;
+        }
+        .tabla-normalizacion-centrada .input-normalizado {
+            text-align: center !important;
+            width: auto;
+            max-width: none;
+        }
+    </style>
 </head>
 
 <th:block layout:fragment="breadcrumb">Confirmación de Normalización</th:block>
 
 <th:block layout:fragment="topbar-actions">
-    <a th:href="@{/admin/albaranes/bruto/{id}(id=${albaran.id})}" class="btn btn-ghost btn-sm">
+    <a th:href="@{/admin/albaranes/bruto/{id}(id=${albaran.id})}" class="btn btn-ghost btn-sm" id="btnVolverTop">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M19 12H5M12 19l-7-7 7-7"/>
         </svg>
@@ -53,6 +84,21 @@
 </th:block>
 
 <div layout:fragment="content">
+
+    <!-- Mensajes flash unificados (éxito, advertencia, error) -->
+    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+        <span class="alert-icon">✓</span>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeAdvertencia}" class="alert alert-warning anim-1 mb-24">
+        <span class="alert-icon">⚠</span>
+        <span th:text="${mensajeAdvertencia}"></span>
+    </div>
+    <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
+    </div>
+
     <div class="norm-page-container">
 
         <form id="form-normalizacion" th:action="@{/admin/albaranes/guardar_normalizado}" method="post" th:object="${albaran}">
@@ -62,47 +108,35 @@
             <input type="hidden" th:field="*{fechaBruto}"/>
             <input type="hidden" th:field="*{direccionAlbaran}"/>
 
-            <!-- TARJETA DATOS GENERALES (nuevo diseño homogéneo en una fila) -->
-            <div class="card anim-1 mb-24">
-                <div class="card-header">
-                    <div class="d-flex align-center gap-8">
-                        <div style="width:7px;height:7px;background:var(--blue);border-radius:50%;"></div>
-                        <span class="stat-label" style="margin:0;">Datos generales</span>
+            <!-- ESTADÍSTICAS CON ESTILO hs-card -->
+            <div class="home-stats anim-1 mb-24">
+                <div class="hs-card">
+                    <div class="hs-label">Proveedor</div>
+                    <div class="proveedor-fila">
+                        <div class="bruto-box" th:text="${albaran.proveedorBruto}"></div>
+                        <input type="text" class="input-normalizado"
+                               th:field="*{proveedor}" required
+                               th:list="'provSug'"
+                               th:classappend="${proveedorNormalizado?.estado != null ? 'estado-' + #strings.toLowerCase(proveedorNormalizado.estado) : ''}"/>
+                        <datalist id="provSug">
+                            <option th:each="s : ${proveedorNormalizado?.sugerencias}" th:value="${s}"></option>
+                        </datalist>
+                        <!-- Badge eliminado -->
                     </div>
+                    <div class="hs-sub">Normalizado</div>
                 </div>
-                <div class="card-body">
-                    <div class="norm-meta-grid norm-meta-grid--even">
-                        <!-- Proveedor -->
-                        <div class="norm-meta-item">
-                            <span class="field-label" style="white-space:nowrap;">Proveedor</span>
-                            <div class="bruto-box" th:text="${albaran.proveedorBruto}"></div>
-                            <input type="text" class="input-normalizado"
-                                   th:field="*{proveedor}" required
-                                   th:list="'provSug'"
-                                   th:classappend="${proveedorNormalizado?.estado != null ? 'estado-' + #strings.toLowerCase(proveedorNormalizado.estado) : ''}"/>
-                            <datalist id="provSug">
-                                <option th:each="s : ${proveedorNormalizado?.sugerencias}" th:value="${s}"></option>
-                            </datalist>
-                            <span th:if="${proveedorNormalizado?.estado != null}"
-                                  class="badge-estado"
-                                  th:classappend="'badge-' + ${proveedorNormalizado.estado.name().toLowerCase()}"
-                                  th:text="${proveedorNormalizado.estado.name()}"></span>
-                        </div>
-
-                        <!-- Nº Albarán -->
-                        <div class="norm-meta-item">
-                            <span class="field-label" style="margin-bottom: 0">Nº Albarán</span>
-                            <span class="mono fw-bold" th:text="${albaran.getNAlbaranBruto()}"></span>
-                        </div>
-
-                        <!-- Fecha -->
-                        <div class="norm-meta-item">
-                            <span class="field-label" style="margin-bottom: 0">Fecha</span>
-                            <span class="mono fw-bold" th:text="${#temporals.format(albaran.fechaBruto, 'dd/MM/yyyy')}"></span>
-                        </div>
-                    </div>
+                <div class="hs-card">
+                    <div class="hs-label">Nº Albarán</div>
+                    <div class="hs-value" style="color: var(--text);" th:text="${albaran.getNAlbaranBruto()}">—</div>
+                    <div class="hs-sub">Identificador</div>
+                </div>
+                <div class="hs-card">
+                    <div class="hs-label">Fecha</div>
+                    <div class="hs-value" style="color: var(--text);" th:text="${#temporals.format(albaran.fechaBruto, 'dd/MM/yyyy')}">—</div>
+                    <div class="hs-sub">Documento</div>
                 </div>
             </div>
+
             <!-- TABLA DE LÍNEAS -->
             <div class="table-card anim-2">
                 <div class="card-header">
@@ -152,9 +186,7 @@
                                 <datalist th:id="'mSug_' + ${iterStat.index}">
                                     <option th:each="s : ${normalizaciones[iterStat.index]?.modelo?.sugerencias}" th:value="${s}"></option>
                                 </datalist>
-                                <div th:if="${normalizaciones[iterStat.index]?.modelo?.estado != null}"
-                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.modelo?.estado?.name().toLowerCase()}"
-                                     th:text="${normalizaciones[iterStat.index]?.modelo?.estado?.name()}"></div>
+                                <!-- Badge eliminado -->
                             </td>
                             <td>
                                 <div class="bruto-box" th:text="${linea.referenciaBruto}"></div>
@@ -168,9 +200,7 @@
                                 <datalist th:id="'catSug_' + ${iterStat.index}">
                                     <option th:each="s : ${normalizaciones[iterStat.index]?.categoria?.sugerencias}" th:value="${s}"></option>
                                 </datalist>
-                                <div th:if="${normalizaciones[iterStat.index]?.categoria?.estado != null}"
-                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.categoria?.estado?.name().toLowerCase()}"
-                                     th:text="${normalizaciones[iterStat.index]?.categoria?.estado?.name()}"></div>
+                                <!-- Badge eliminado -->
                             </td>
                             <td>
                                 <div class="bruto-box" th:text="${linea.subcategoriaBruto}"></div>
@@ -180,9 +210,7 @@
                                 <datalist th:id="'sSug_' + ${iterStat.index}">
                                     <option th:each="s : ${normalizaciones[iterStat.index]?.subcategoria?.sugerencias}" th:value="${s}"></option>
                                 </datalist>
-                                <div th:if="${normalizaciones[iterStat.index]?.subcategoria?.estado != null}"
-                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.subcategoria?.estado?.name().toLowerCase()}"
-                                     th:text="${normalizaciones[iterStat.index]?.subcategoria?.estado?.name()}"></div>
+                                <!-- Badge eliminado -->
                             </td>
                             <td>
                                 <div class="bruto-box" th:text="${linea.colorBruto}"></div>
@@ -192,9 +220,7 @@
                                 <datalist th:id="'colSug_' + ${iterStat.index}">
                                     <option th:each="s : ${normalizaciones[iterStat.index]?.color?.sugerencias}" th:value="${s}"></option>
                                 </datalist>
-                                <div th:if="${normalizaciones[iterStat.index]?.color?.estado != null}"
-                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.color?.estado?.name().toLowerCase()}"
-                                     th:text="${normalizaciones[iterStat.index]?.color?.estado?.name()}"></div>
+                                <!-- Badge eliminado -->
                             </td>
                             <td>
                                 <div class="bruto-box" th:text="${linea.tallaBruto}"></div>
@@ -204,9 +230,7 @@
                                 <datalist th:id="'tSug_' + ${iterStat.index}">
                                     <option th:each="s : ${normalizaciones[iterStat.index]?.talla?.sugerencias}" th:value="${s}"></option>
                                 </datalist>
-                                <div th:if="${normalizaciones[iterStat.index]?.talla?.estado != null}"
-                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.talla?.estado?.name().toLowerCase()}"
-                                     th:text="${normalizaciones[iterStat.index]?.talla?.estado?.name()}"></div>
+                                <!-- Badge eliminado -->
                             </td>
                             <td>
                                 <div class="bruto-box" th:text="${linea.generoBruto}"></div>
@@ -216,120 +240,128 @@
                                 <datalist th:id="'gSug_' + ${iterStat.index}">
                                     <option th:each="s : ${normalizaciones[iterStat.index]?.genero?.sugerencias}" th:value="${s}"></option>
                                 </datalist>
-                                <div th:if="${normalizaciones[iterStat.index]?.genero?.estado != null}"
-                                     class="badge-estado" th:classappend="'badge-' + ${normalizaciones[iterStat.index]?.genero?.estado?.name().toLowerCase()}"
-                                     th:text="${normalizaciones[iterStat.index]?.genero?.estado?.name()}"></div>
+                                <!-- Badge eliminado -->
                             </td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <!-- FORM ACTIONS ELIMINADAS -->
         </form>
     </div>
 
-    <!-- MENSAJES FLASH -->
-    <div th:if="${errorGlobal}" class="alert alert-error anim-1 mb-24">
-        <div class="alert-header">
-            <span class="alert-icon">⚠</span>
-            <strong>Error de Validación</strong>
-        </div>
-        <p th:text="${errorGlobal}" style="margin:0;"></p>
-        <p style="margin-top:8px; font-size:12px;">Revise las líneas marcadas en rojo y complete los campos obligatorios.</p>
-    </div>
-
-    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
-        <span class="alert-icon">✓</span>
-        <span th:text="${mensajeExito}"></span>
-    </div>
-
-    <!-- SCRIPT BOTÓN SUPERIOR -->
+    <!-- SCRIPT BOTÓN SUPERIOR Y PROTECCIÓN DE CAMBIOS -->
     <script>
         (function() {
             'use strict';
-            const btnConfirmar = document.getElementById('btn-confirmar-top');
             const form = document.getElementById('form-normalizacion');
+            const btnConfirmar = document.getElementById('btn-confirmar-top');
+
+            let initialData = null;
+            function capturarValoresIniciales() {
+                const fd = new FormData(form);
+                initialData = new Map();
+                for (const [key, value] of fd.entries()) {
+                    initialData.set(key, value);
+                }
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', capturarValoresIniciales);
+            } else {
+                capturarValoresIniciales();
+            }
+
+            function hayCambios() {
+                if (!initialData) return false;
+                const fd = new FormData(form);
+                for (const [key, value] of fd.entries()) {
+                    const oldValue = initialData.get(key) || '';
+                    if (value !== oldValue) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            let navegacionPendiente = '';
+
+            function mostrarModalConfirmacion(urlDestino) {
+                navegacionPendiente = urlDestino;
+                asegurarModal();
+                const modal = document.getElementById('confirmExitModal');
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            function cerrarModal() {
+                const modal = document.getElementById('confirmExitModal');
+                if (modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }
+                navegacionPendiente = '';
+            }
+
+            function confirmarSalida() {
+                cerrarModal();
+                if (navegacionPendiente) {
+                    window.location.href = navegacionPendiente;
+                }
+            }
+
+            const btnVolverTop = document.getElementById('btnVolverTop');
+            if (btnVolverTop) {
+                btnVolverTop.addEventListener('click', function(e) {
+                    if (hayCambios()) {
+                        e.preventDefault();
+                        mostrarModalConfirmacion(this.href);
+                    }
+                });
+            }
+
             if (btnConfirmar && form) {
                 btnConfirmar.addEventListener('click', function(e) {
                     e.preventDefault();
                     form.submit();
                 });
             }
+
+            form.addEventListener('submit', function() {
+                window.onbeforeunload = null;
+            });
+
+            function asegurarModal() {
+                if (document.getElementById('confirmExitModal')) return;
+                const modal = document.createElement('div');
+                modal.id = 'confirmExitModal';
+                modal.className = 'modal-overlay';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-icon-destruct" style="background: rgba(245,158,11,0.1); color: var(--yellow);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="modal-title">¿Salir sin guardar?</div>
+                        <div class="modal-desc">Tienes cambios sin confirmar. Si sales ahora, las modificaciones realizadas se perderán.</div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-danger" id="btnConfirmExit">Salir y perder cambios</button>
+                            <button type="button" class="btn btn-ghost" id="btnCancelExit">Cancelar</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                document.getElementById('btnConfirmExit').addEventListener('click', confirmarSalida);
+                document.getElementById('btnCancelExit').addEventListener('click', cerrarModal);
+                window.addEventListener('click', function(event) {
+                    if (event.target === modal) cerrarModal();
+                });
+            }
         })();
     </script>
 
-    <!-- ESTILOS EXCLUSIVOS PARA ESTA VISTA -->
-    <style>
-        /* 1. Tarjeta Datos generales: una fila por campo, distribución homogénea */
-        .norm-meta-grid--even {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 24px;
-        }
 
-
-        .norm-meta-grid--even .norm-meta-item {
-            flex: 1 1 0px;
-            min-width: 180px;
-            display: flex;
-            align-items: center;          /* Alinea verticalmente etiqueta y cajas */
-            gap: 8px;                     /* Espacio entre etiqueta, caja bruta, input, badge */
-            white-space: nowrap;
-            justify-content: center;
-        }
-
-        /* Etiqueta dentro del item */
-        .norm-meta-item .field-label {
-            text-transform: uppercase;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            color: var(--muted-light);
-            font-size: 10px;
-        }
-
-        /* Caja bruta (para proveedor) */
-        .norm-meta-item .bruto-box {
-            margin: 0;
-            white-space: nowrap;
-        }
-
-        /* Input (para proveedor) */
-        .norm-meta-item .input-normalizado {
-            margin: 0;
-            text-align: center;
-            width: auto;
-            max-width: 200px;
-        }
-
-        /* Badge de estado */
-        .norm-meta-item .badge-estado {
-            margin: 0;
-        }
-
-        /* Los valores mono (Nº Albarán, Fecha) heredan la alineación */
-        .norm-meta-item .mono {
-            text-align: left;
-        }
-
-        /* 2. Tabla: ancho automático según contenido */
-        .tabla-normalizacion-centrada {
-            table-layout: auto !important;
-            width: 100% !important;
-        }
-
-        .tabla-normalizacion-centrada td {
-            text-align: left !important;
-            vertical-align: top !important;
-            white-space: nowrap;
-        }
-
-        .tabla-normalizacion-centrada .input-normalizado {
-            text-align: center !important;
-            width: auto;
-            max-width: none;
-        }
-    </style>
 </div>
 </html>

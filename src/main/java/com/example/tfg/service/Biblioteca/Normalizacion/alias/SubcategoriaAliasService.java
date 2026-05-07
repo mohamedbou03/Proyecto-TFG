@@ -16,15 +16,23 @@ public class SubcategoriaAliasService {
 
     public void enlazarAliasExacto(Subcategoria subcategoria, String alias) {
         if (alias == null || alias.isBlank()) return;
-        String aliasLimpio = alias.trim();
+        String aliasLimpio = alias.trim().toUpperCase();
 
-        if (!aliasLimpio.equalsIgnoreCase(subcategoria.getNombreSubcategoria()) &&
-                !subcategoriaAliasRepository.existsByValorBruto(aliasLimpio)) {
+        // Si el alias es igual al nombre normalizado, no se guarda
+        if (aliasLimpio.equalsIgnoreCase(subcategoria.getNombreSubcategoria())) return;
 
-            SubcategoriaAlias subcategoriaAlias = new SubcategoriaAlias();
-            subcategoriaAlias.setSubcategoria(subcategoria);
-            subcategoriaAlias.setValorBruto(aliasLimpio);
-            subcategoriaAliasRepository.save(subcategoriaAlias);
+        // Buscar alias existente con el mismo texto
+        SubcategoriaAlias existente = subcategoriaAliasRepository.findByValorBrutoIgnoreCase(aliasLimpio);
+        if (existente != null) {
+            // Actualizar la subcategoría a la que apunta este alias
+            existente.setSubcategoria(subcategoria);
+            subcategoriaAliasRepository.save(existente);
+        } else {
+            // No existe, crear nuevo alias
+            SubcategoriaAlias nuevo = new SubcategoriaAlias();
+            nuevo.setSubcategoria(subcategoria);
+            nuevo.setValorBruto(aliasLimpio);
+            subcategoriaAliasRepository.save(nuevo);
         }
     }
 }

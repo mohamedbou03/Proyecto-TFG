@@ -6,6 +6,7 @@ import com.example.tfg.model.Biblioteca.Alias.Albaran.ProveedorAlias;
 import com.example.tfg.model.Biblioteca.Atributos.albaran.Proveedor;
 import com.example.tfg.repository.Biblioteca.Alias.Albaran.ProveedorAliasRepository;
 import com.example.tfg.repository.Biblioteca.Atributos.Albaran.ProveedorRepository;
+import com.example.tfg.service.Biblioteca.Normalizacion.alias.ProveedorAliasService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -15,10 +16,14 @@ import java.util.stream.Collectors;
 public class ProveedorService {
     private final ProveedorRepository proveedorRepository;
     private final ProveedorAliasRepository proveedorAliasRepository;
+    private final ProveedorAliasService proveedorAliasService;
 
-    public ProveedorService(ProveedorRepository proveedorRepository, ProveedorAliasRepository proveedorAliasRepository) {
+    public ProveedorService(ProveedorRepository proveedorRepository,
+                            ProveedorAliasRepository proveedorAliasRepository,
+                            ProveedorAliasService proveedorAliasService) {
         this.proveedorRepository = proveedorRepository;
         this.proveedorAliasRepository = proveedorAliasRepository;
+        this.proveedorAliasService = proveedorAliasService;
     }
 
 
@@ -116,6 +121,19 @@ public class ProveedorService {
         nuevo.setNombreProveedor(valorNormalizado);
 
         return proveedorRepository.save(nuevo);
+    }
+
+    @Transactional
+    public void eliminar(Proveedor proveedor) {
+        proveedorRepository.delete(proveedor);
+    }
+
+    /**
+     * Enlaza un alias (valor bruto) a un proveedor concreto.
+     * Delegamos en el servicio de alias para mantener coherencia.
+     */
+    public void enlazarAlias(Proveedor proveedor, String valorBruto) {
+        proveedorAliasService.enlazarAliasExacto(proveedor, valorBruto);
     }
 
 }

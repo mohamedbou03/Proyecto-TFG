@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class CategoriaAliasService {
+
     private final CategoriaAliasRepository categoriaAliasRepository;
 
     public CategoriaAliasService(CategoriaAliasRepository categoriaAliasRepository) {
@@ -14,23 +15,24 @@ public class CategoriaAliasService {
     }
 
     public void enlazarAliasExacto(Categoria categoria, String alias) {
-        // 1. Limpieza básica (quitar espacios en blanco al inicio/final)
         if (alias == null || alias.isBlank()) return;
-        String aliasLimpio = alias.trim();
+        String aliasLimpio = alias.trim().toUpperCase();
 
-        // 2. Solo procesamos si el alias es distinto al nombre real (tu lógica original)
-        if (!aliasLimpio.equalsIgnoreCase(categoria.getNombreCategoria())) {
+        // Si el alias es igual al nombre normalizado, no se guarda
+        if (aliasLimpio.equalsIgnoreCase(categoria.getNombreCategoria())) return;
 
-            // 3. Comprobamos si este alias ya está registrado para evitar duplicados
-            boolean yaExiste = categoriaAliasRepository.existsByValorBruto(aliasLimpio);
-
-            if (!yaExiste) {
-                CategoriaAlias categoriaAlias = new CategoriaAlias();
-                categoriaAlias.setCategoria(categoria);
-                categoriaAlias.setValorBruto(aliasLimpio);
-                categoriaAliasRepository.save(categoriaAlias);
-            }
+        // Buscar alias existente con el mismo texto
+        CategoriaAlias existente = categoriaAliasRepository.findByValorBrutoIgnoreCase(aliasLimpio);
+        if (existente != null) {
+            // Actualizar la categoría a la que apunta este alias
+            existente.setCategoria(categoria);
+            categoriaAliasRepository.save(existente);
+        } else {
+            // No existe, crear nuevo alias
+            CategoriaAlias nuevo = new CategoriaAlias();
+            nuevo.setCategoria(categoria);
+            nuevo.setValorBruto(aliasLimpio);
+            categoriaAliasRepository.save(nuevo);
         }
     }
-
 }

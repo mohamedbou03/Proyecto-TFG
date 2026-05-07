@@ -16,15 +16,23 @@ public class TallaAliasService {
 
     public void enlazarAliasExacto(Talla talla, String alias) {
         if (alias == null || alias.isBlank()) return;
-        String aliasLimpio = alias.trim();
+        String aliasLimpio = alias.trim().toUpperCase();
 
-        if (!aliasLimpio.equalsIgnoreCase(talla.getNombreTalla()) &&
-                !tallaAliasRepository.existsByValorBruto(aliasLimpio)) {
+        // Si el alias es igual al nombre normalizado, no se guarda
+        if (aliasLimpio.equalsIgnoreCase(talla.getNombreTalla())) return;
 
-            TallaAlias tallaAlias = new TallaAlias();
-            tallaAlias.setTalla(talla);
-            tallaAlias.setValorBruto(aliasLimpio);
-            tallaAliasRepository.save(tallaAlias);
+        // Buscar alias existente con el mismo texto
+        TallaAlias existente = tallaAliasRepository.findByValorBrutoIgnoreCase(aliasLimpio);
+        if (existente != null) {
+            // Actualizar la talla a la que apunta este alias
+            existente.setTalla(talla);
+            tallaAliasRepository.save(existente);
+        } else {
+            // No existe, crear nuevo alias
+            TallaAlias nuevo = new TallaAlias();
+            nuevo.setTalla(talla);
+            nuevo.setValorBruto(aliasLimpio);
+            tallaAliasRepository.save(nuevo);
         }
     }
 }

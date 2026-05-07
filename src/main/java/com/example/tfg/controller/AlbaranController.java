@@ -226,7 +226,7 @@ public class AlbaranController {
 
             model.addAttribute("albaran", albaranBD);
             model.addAttribute("normalizaciones", norm.getNormalizaciones());
-            model.addAttribute("errorGlobal", "Existen campos obligatorios sin rellenar. Revise las líneas marcadas en rojo.");
+            model.addAttribute("errorMensaje", "Existen campos obligatorios sin rellenar. Revise las líneas marcadas en rojo.");
             return "Admin/AdminAlbaranes/confirmacion_normalizacion";
         }
 
@@ -267,7 +267,8 @@ public class AlbaranController {
             // Se recomienda loguear la excepción (comentado) sin mostrar detalles al usuario.
             // log.error("Error al confirmar albarán ID: {}", albaranForm.getId(), e);
 
-            model.addAttribute("errorGlobal", "Ha ocurrido un error inesperado al actualizar el inventario. Por favor, inténtelo de nuevo o contacte con soporte.");
+            model.addAttribute("errorMensaje", "Ha ocurrido un error inesperado...");
+            e.printStackTrace();
             return "Admin/AdminAlbaranes/confirmacion_normalizacion";
         }
     }

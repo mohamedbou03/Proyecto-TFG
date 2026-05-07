@@ -141,7 +141,9 @@ public class AlbaranService {
     public String procesarNormalizado(Albaran albaranForm) {
         // 1. Obtenemos el Albaran de BD
         Albaran albaranBD = getAlbaranBruto(albaranForm.getId());
-
+        albaranBD.setProveedor(
+                albaranForm.getProveedor() != null ? albaranForm.getProveedor() : albaranForm.getProveedorBruto()
+        );
         // 2. CONSTRUIMOS UN MAPA DE LAS LÍNEAS DE BD INDEXADO POR ID (Clave para la estabilidad)
         Map<Integer, AlbaranLinea> mapaLineasBD = albaranBD.getLineas().stream()
                 .collect(Collectors.toMap(AlbaranLinea::getId, Function.identity()));

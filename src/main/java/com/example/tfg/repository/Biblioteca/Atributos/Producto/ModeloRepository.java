@@ -1,5 +1,6 @@
 package com.example.tfg.repository.Biblioteca.Atributos.Producto;
 
+import com.example.tfg.model.Biblioteca.Atributos.producto.Color;
 import com.example.tfg.model.Biblioteca.Atributos.producto.Modelo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -37,4 +38,5 @@ public interface ModeloRepository extends JpaRepository<Modelo, Long> {
            "WHERE LOWER(m.nombreModelo) LIKE LOWER(CONCAT('%', :q, '%')) " +
            "ORDER BY m.nombreModelo")
     List<String> findNombresByContaining(@Param("q") String q);
+
 }

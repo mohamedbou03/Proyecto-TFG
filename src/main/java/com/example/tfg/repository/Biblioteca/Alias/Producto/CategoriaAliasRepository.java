@@ -10,4 +10,6 @@ public interface CategoriaAliasRepository extends JpaRepository<CategoriaAlias, 
     CategoriaAlias findByValorBruto(String alias);
 
     boolean existsByValorBruto(String aliasLimpio);
+
+    CategoriaAlias findByValorBrutoIgnoreCase(String brutoNorm);
 }

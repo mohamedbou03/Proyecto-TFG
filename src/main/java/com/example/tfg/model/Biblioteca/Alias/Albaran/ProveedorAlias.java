@@ -11,6 +11,7 @@ import lombok.Setter;
 @Table(name = "proveedor_alias", schema = "tienda")
 public class ProveedorAlias {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 

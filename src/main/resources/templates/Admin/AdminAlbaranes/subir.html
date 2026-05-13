@@ -29,40 +29,23 @@
 </th:block>
 
 <div layout:fragment="content">
-    <div id="loader-container" style="display: none;">
-        <div class="loader-particles">
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
-        </div>
-        <div class="loader-ring-wrapper">
-            <div class="loader-ring loader-ring-outer"></div>
-            <div class="loader-ring loader-ring-inner"></div>
-            <img th:src="@{/logos/logo_blanco.png}" class="loader-logo" alt="Kronos Kore"/>
-        </div>
-        <div class="loader-text-block">
-            <h1 class="loader-title">Procesando Albarán</h1>
-            <p class="loader-subtitle">
-                El sistema está analizando el documento mediante OCR.
-                <br/>Por favor, no cierres esta ventana.
-            </p>
-            <div class="loader-progress-track">
-                <div class="loader-progress-bar"></div>
-            </div>
-        </div>
-    </div>
 
-    <!-- BLOQUE DE MENSAJES FLASH (Éxito/Error) - Añadido por Kronos Kore v1.0 -->
+    <!-- Mensajes flash unificados -->
     <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
         <span class="alert-icon">✓</span>
         <span th:text="${mensajeExito}"></span>
     </div>
-    <!-- FIN BLOQUE -->
-    <div th:if="${esDuplicado}" class="alert alert-warning anim-1 mb-24 alert-vertical">
-        <div class="alert-header">
-            <span class="alert-icon">⚠</span>
-            <strong>Albarán ya existente en el sistema</strong>
-        </div>
-        <p th:text="${errorMensaje}" style="margin:8px 0;"></p>
+    <div th:if="${albaranPendiente != null}" class="alert alert-warning anim-1 mb-24">
+        <span class="alert-icon">⚠</span>
+        <span th:text="${mensajeAdvertencia}"></span>
+    </div>
+    <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
+    </div>
+
+    <!-- Bloque de duplicado -->
+    <div th:if="${albaranPendiente != null}" class="anim-1 mb-24">
         <div class="info-box">
             <strong>Detalles detectados:</strong><br/>
             Proveedor: <span class="mono" th:text="${albaranPendiente.proveedorBruto}"></span><br/>
@@ -83,18 +66,14 @@
         </div>
     </div>
 
-    <div th:if="${errorMensaje != null and esDuplicado == null}" class="alert alert-error anim-1 mb-24">
-        <span class="alert-icon">✕</span>
-        <span th:text="${errorMensaje}"></span>
-    </div>
-
-    <div th:if="${esDuplicado == null}" class="anim-2">
+    <!-- Formulario principal de subida -->
+    <div th:if="${albaranPendiente == null}" class="anim-2">
         <div class="card">
             <div class="card-header">
-            <div class="d-flex align-center gap-8">
-                <div style="width:7px;height:7px;background:var(--blue);border-radius:50%;"></div>
-                <span class="stat-label" style="margin:0;">Listado de entrada OCR</span>
-            </div>
+                <div class="d-flex align-center gap-8">
+                    <div style="width:7px;height:7px;background:var(--blue);border-radius:50%;"></div>
+                    <span class="stat-label" style="margin:0;">Listado de entrada OCR</span>
+                </div>
             </div>
             <div class="card-body">
                 <form th:action="@{/admin/albaranes/subir}" method="post" enctype="multipart/form-data" id="uploadForm">
@@ -131,6 +110,37 @@
         </div>
     </div>
 
+    <!-- LOADER (inicialmente oculto, se moverá al body con JS) -->
+    <div id="loader-container" style="display: none;">
+        <div class="loader-particles">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <div class="loader-ring-wrapper">
+            <div class="loader-ring loader-ring-outer"></div>
+            <div class="loader-ring loader-ring-inner"></div>
+            <img th:src="@{/logos/logo_blanco.png}" class="loader-logo" alt="Kronos Kore"/>
+        </div>
+        <div class="loader-text-block">
+            <h1 class="loader-title">Procesando Albarán</h1>
+            <p class="loader-subtitle">
+                El sistema está analizando el documento mediante OCR.
+                <br/>Por favor, no cierres esta ventana.
+            </p>
+            <div class="loader-progress-track">
+                <div class="loader-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+    <!-- Script que mueve el loader al body para que ocupe toda la pantalla -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var loader = document.getElementById('loader-container');
+            if (loader) {
+                document.body.appendChild(loader);
+            }
+        });
+    </script>
 </div>
 
 <th:block layout:fragment="scripts">

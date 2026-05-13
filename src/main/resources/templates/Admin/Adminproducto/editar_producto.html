@@ -11,7 +11,7 @@
 </th:block>
 
 <th:block layout:fragment="topbar-actions">
-    <a th:href="@{/admin/productos}" class="btn btn-ghost btn-sm">
+    <a th:href="@{/admin/productos}" class="btn btn-ghost btn-sm" id="btnProductosTop">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M19 12H5M12 19l-7-7 7-7"/>
         </svg>
@@ -19,7 +19,7 @@
     </a>
     <a th:if="${producto.id != null}"
        th:href="@{/admin/productos/{id}/variantes/ver(id=${producto.id})}"
-       class="btn btn-ghost btn-sm">
+       class="btn btn-ghost btn-sm" id="btnVariantesTop">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
             <line x1="3" y1="6" x2="21" y2="6"/>
@@ -42,6 +42,20 @@
 </th:block>
 
 <div layout:fragment="content">
+
+    <!-- Mensajes flash unificados -->
+    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+        <span class="alert-icon">✓</span>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeAdvertencia}" class="alert alert-warning anim-1 mb-24">
+        <span class="alert-icon">⚠</span>
+        <span th:text="${mensajeAdvertencia}"></span>
+    </div>
+    <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
+    </div>
 
     <div class="alert-info anim-1 mb-24">
         Modifica los atributos principales del producto. Los cambios se reflejarán en <strong>todas sus variantes asociadas</strong>.
@@ -162,7 +176,7 @@
                             </svg>
                             Actualizar producto
                         </button>
-                        <a th:href="@{/admin/productos}" class="btn btn-ghost btn-lg">Cancelar</a>
+                        <a th:href="@{/admin/productos}" class="btn btn-ghost btn-lg" id="btnCancelar">Cancelar</a>
                     </div>
 
                 </form>
@@ -175,6 +189,127 @@
 <th:block layout:fragment="scripts">
     <script th:src="@{/js/searchable-field.js}" defer></script>
     <script th:src="@{/js/crear-producto.js}" defer></script>
+
+    <!-- Script de protección de cambios -->
+    <script>
+        (function() {
+            const form = document.getElementById('productoForm');
+            const categoriaInput  = document.getElementById('categoriaInput');
+            const modeloInput     = document.getElementById('modeloInput');
+            const generoInput     = document.getElementById('generoInput');
+            const subcategoriaInput = document.getElementById('subcategoriaInput');
+            const fichaTecnica    = document.getElementById('fichaTecnica');
+            const descripcion     = document.getElementById('descripcion');
+
+            const initialValues = {
+                categoria:      categoriaInput.value.trim(),
+                modelo:         modeloInput.value.trim(),
+                genero:         generoInput.value.trim(),
+                subcategoria:   subcategoriaInput.value.trim(),
+                fichaTecnica:   fichaTecnica.value.trim(),
+                descripcion:    descripcion.value.trim()
+            };
+
+            function hayCambios() {
+                return (
+                    categoriaInput.value.trim()    !== initialValues.categoria ||
+                    modeloInput.value.trim()       !== initialValues.modelo ||
+                    generoInput.value.trim()       !== initialValues.genero ||
+                    subcategoriaInput.value.trim() !== initialValues.subcategoria ||
+                    fichaTecnica.value.trim()      !== initialValues.fichaTecnica ||
+                    descripcion.value.trim()       !== initialValues.descripcion
+                );
+            }
+
+            let navegacionPendiente = '';
+
+            function mostrarModalConfirmacion(urlDestino) {
+                navegacionPendiente = urlDestino;
+                asegurarModal();
+                const modal = document.getElementById('confirmExitModal');
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            function cerrarModal() {
+                const modal = document.getElementById('confirmExitModal');
+                if (modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }
+                navegacionPendiente = '';
+            }
+
+            function confirmarSalida() {
+                const destino = navegacionPendiente;
+                cerrarModal();
+                if (destino) {
+                    window.location.href = destino;
+                }
+            }
+
+            document.getElementById('btnCancelar').addEventListener('click', function(e) {
+                if (hayCambios()) {
+                    e.preventDefault();
+                    mostrarModalConfirmacion(this.href);
+                }
+            });
+
+            const btnProductosTop = document.getElementById('btnProductosTop');
+            if (btnProductosTop) {
+                btnProductosTop.addEventListener('click', function(e) {
+                    if (hayCambios()) {
+                        e.preventDefault();
+                        mostrarModalConfirmacion(this.href);
+                    }
+                });
+            }
+
+            const btnVariantesTop = document.getElementById('btnVariantesTop');
+            if (btnVariantesTop) {
+                btnVariantesTop.addEventListener('click', function(e) {
+                    if (hayCambios()) {
+                        e.preventDefault();
+                        mostrarModalConfirmacion(this.href);
+                    }
+                });
+            }
+
+            form.addEventListener('submit', function() {
+                window.onbeforeunload = null;
+            });
+
+            function asegurarModal() {
+                if (document.getElementById('confirmExitModal')) return;
+                const modal = document.createElement('div');
+                modal.id = 'confirmExitModal';
+                modal.className = 'modal-overlay';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-icon-destruct" style="background: rgba(245,158,11,0.1); color: var(--yellow);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="modal-title">¿Salir sin guardar?</div>
+                        <div class="modal-desc">Tienes cambios sin guardar. Si sales ahora, las modificaciones se perderán.</div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-danger" id="btnConfirmExit">Salir y perder cambios</button>
+                            <button type="button" class="btn btn-ghost" id="btnCancelExit">Cancelar</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                document.getElementById('btnConfirmExit').addEventListener('click', confirmarSalida);
+                document.getElementById('btnCancelExit').addEventListener('click', cerrarModal);
+                window.addEventListener('click', function(event) {
+                    if (event.target === modal) cerrarModal();
+                });
+            }
+        })();
+    </script>
 </th:block>
 
 </html>

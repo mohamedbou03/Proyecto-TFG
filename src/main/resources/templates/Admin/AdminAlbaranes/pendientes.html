@@ -4,7 +4,24 @@
       layout:decorate="~{Admin/layout/_layout}"
       lang="es">
 
-<head><title>Albaranes Pendientes · Admin</title></head>
+<head><title>Albaranes Pendientes · Admin</title>
+<style>
+
+    .filtro-input {
+        width: 130px !important;
+        height: 32px !important;                /* misma altura que los date nativos */
+        padding: 5px 8px !important;
+        box-sizing: border-box !important;
+        vertical-align: middle !important;
+        font-size: 13px !important;
+        border-radius: 19px !important;         /* mismo radio redondeado que el texto */
+    }
+    .filtro-input[type="date"] {
+        background: var(--bg);       /* o el color que uses en el input de texto */
+        border: 1px solid var(--border);
+    }
+</style>
+</head>
 
 <th:block layout:fragment="breadcrumb">Albaranes Pendientes</th:block>
 
@@ -33,6 +50,20 @@
 
 <div layout:fragment="content">
 
+    <!-- Mensajes flash unificados -->
+    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+        <span class="alert-icon">✓</span>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeAdvertencia}" class="alert alert-warning anim-1 mb-24">
+        <span class="alert-icon">⚠</span>
+        <span th:text="${mensajeAdvertencia}"></span>
+    </div>
+    <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
+    </div>
+
     <div class="table-card anim-2">
         <!-- Barra de herramientas -->
         <div class="table-toolbar" style="flex-wrap: wrap; gap: 12px;">
@@ -44,12 +75,16 @@
             <!-- Filtro de fechas con etiquetas en línea -->
             <form th:action="@{/admin/albaranes/pendientes}" method="get" class="d-flex align-center gap-8" style="margin-left: auto; align-items: flex-end;">
                 <div class="filter-group" style="margin-bottom:0; display: flex; align-items: center; gap: 6px;">
+                    <label style="font-size:10px; margin-bottom:0; white-space: nowrap;">Nº Albarán</label>
+                    <input type="text" name="nAlbaran" class="form-input filtro-input" placeholder="Buscar..." />
+                </div>
+                <div class="filter-group" style="margin-bottom:0; display: flex; align-items: center; gap: 6px;">
                     <label style="font-size:10px; margin-bottom:0; white-space: nowrap;">Desde</label>
-                    <input type="date" name="fechaDesde" th:value="${fechaDesde}" class="form-input" style="width:130px; padding:5px 8px;">
+                    <input type="date" name="fechaDesde" th:value="${fechaDesde}" class="form-input filtro-input" />
                 </div>
                 <div class="filter-group" style="margin-bottom:0; display: flex; align-items: center; gap: 6px;">
                     <label style="font-size:10px; margin-bottom:0; white-space: nowrap;">Hasta</label>
-                    <input type="date" name="fechaHasta" th:value="${fechaHasta}" class="form-input" style="width:130px; padding:5px 8px;">
+                    <input type="date" name="fechaHasta" th:value="${fechaHasta}" class="form-input filtro-input" />
                 </div>
                 <div style="display: flex; gap: 6px;">
                     <button type="submit" class="btn btn-primary btn-sm" style="white-space: nowrap;">Filtrar</button>
@@ -97,15 +132,13 @@
                                 </svg>
                                 Procesar
                             </a>
-                            <form th:action="@{/admin/albaranes/eliminar/{id}(id=${albaran.id})}"
-                                  method="post"
-                                  onsubmit="return confirm('¿Eliminar albarán?')">
-                                <button type="submit" class="icon-btn icon-btn-danger">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
-                                    </svg>
-                                </button>
-                            </form>
+                            <!-- Botón de eliminar con modal -->
+                            <button type="button" class="icon-btn icon-btn-danger" title="Eliminar"
+                                    th:onclick="|openDeleteModal('@{/admin/albaranes/eliminar/{id}(id=${albaran.id})}')|">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+                                </svg>
+                            </button>
                         </div>
                     </td>
                 </tr>
@@ -120,14 +153,61 @@
     </div>
 </div>
 
-<!-- Mensajes flash -->
-<div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
-    <span class="alert-icon">✓</span>
-    <span th:text="${mensajeExito}"></span>
-</div>
-<div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
-    <span class="alert-icon">✕</span>
-    <span th:text="${errorMensaje}"></span>
-</div>
+<th:block layout:fragment="scripts">
+    <script th:inline="javascript">
+        window.CSRF_TOKEN = {
+            parameterName: /*[[${_csrf.parameterName}]]*/ '_csrf',
+            token:          /*[[${_csrf.token}]]*/ ''
+        };
+
+        function openDeleteModal(deleteUrl) {
+            const modal = document.getElementById('deleteModal');
+            if (!modal) {
+                const newModal = document.createElement('div');
+                newModal.id = 'deleteModal';
+                newModal.className = 'modal-overlay';
+                newModal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-icon-destruct">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                <line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="modal-title">¿Eliminar albarán?</div>
+                        <div class="modal-desc">¿Estás seguro de que deseas eliminar este albarán? Esta acción no se puede deshacer.</div>
+                        <div class="modal-actions">
+                            <form id="deleteForm" method="post">
+                                <input type="hidden" name="${window.CSRF_TOKEN.parameterName}" value="${window.CSRF_TOKEN.token}" />
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
+                            <button type="button" class="btn btn-ghost" onclick="closeDeleteModal()">Cancelar</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(newModal);
+            }
+            const form = document.getElementById('deleteForm');
+            form.action = deleteUrl;
+            const csrfInput = form.querySelector('input[type="hidden"]');
+            if (csrfInput) {
+                csrfInput.name = window.CSRF_TOKEN.parameterName;
+                csrfInput.value = window.CSRF_TOKEN.token;
+            }
+            const modalElement = document.getElementById('deleteModal');
+            modalElement.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            if (modal) modal.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        window.onclick = function(event) {
+            const modal = document.getElementById('deleteModal');
+            if (event.target == modal) closeDeleteModal();
+        }
+    </script>
+</th:block>
 
 </html>

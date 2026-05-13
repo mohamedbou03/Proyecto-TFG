@@ -6,6 +6,7 @@ import com.example.tfg.repository.Biblioteca.Atributos.Producto.*;
 import com.example.tfg.repository.Producto.ProductoRepository;
 import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.*;
 import com.example.tfg.service.Producto.ProductoService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -257,4 +258,16 @@ public class ProductoController {
                 .map(n -> Map.of("nombreTalla", n))
                 .toList();
     }
-}
+    @PostMapping("/{id}/toggle-activo-async")
+    @ResponseBody
+    public ResponseEntity<?> toggleActivoAsync(@PathVariable Integer id) {
+        productoService.toggleActivo(id);
+        Producto producto = productoRepository.findById(id).orElse(null);
+        if (producto == null) {
+            return ResponseEntity.badRequest().body(Map.of("success", false));
+        }
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "activo", producto.isActivo()
+        ));
+    }}

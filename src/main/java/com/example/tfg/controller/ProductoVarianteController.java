@@ -12,6 +12,7 @@ import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.Gener
 import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.TallaService;
 import com.example.tfg.service.Producto.ProductoService;
 import com.example.tfg.service.Producto.ProductoVarianteService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -200,13 +201,12 @@ public class ProductoVarianteController {
         }
     }
 
-    @GetMapping("/eliminar/{idVariante}")
+    @PostMapping("/eliminar/{idVariante}")
     public String eliminarVariante(@PathVariable Integer idProducto,
                                    @PathVariable Integer idVariante) {
         productoVarianteService.deleteVariante(idVariante);
         return "redirect:/admin/productos/{idProducto}/variantes/ver";
     }
-
     @PostMapping("/{idVariante}/toggle-activo")
     public String toggleActivoVariante(
             @PathVariable Integer idProducto,
@@ -255,5 +255,23 @@ public class ProductoVarianteController {
         return nombres.stream()
                 .map(n -> Map.of("nombreTalla", n))
                 .toList();
+    }
+    @PostMapping("/{idVariante}/toggle-activo-async")
+    @ResponseBody
+    public ResponseEntity<?> toggleActivoAsync(@PathVariable Integer idProducto,
+                                               @PathVariable Integer idVariante) {
+        try {
+            productoVarianteService.toggleActivo(idVariante);
+            ProductoVariante variante = productoVarianteService.obtenerPorId(idVariante);
+            if (variante == null) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "error", "Variante no encontrada"));
+            }
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "activo", variante.isActivo()
+            ));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "error", e.getMessage()));
+        }
     }
 }

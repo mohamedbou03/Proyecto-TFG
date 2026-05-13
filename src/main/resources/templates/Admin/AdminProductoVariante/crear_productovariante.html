@@ -12,7 +12,7 @@
 
 <th:block layout:fragment="topbar-actions">
     <a th:href="@{/admin/productos/{id}/variantes/ver(id=${producto.id})}"
-       class="btn btn-ghost btn-sm">
+       class="btn btn-ghost btn-sm" id="btnVolverTop">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M19 12H5M12 19l-7-7 7-7"/>
         </svg>
@@ -37,7 +37,7 @@
 
 <div layout:fragment="content">
 
-    <!-- ==================== BLOQUE DE FEEDBACK KRONOS KORE ==================== -->
+    <!-- Mensajes flash unificados -->
     <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
         <span class="alert-icon">✓</span>
         <span th:text="${mensajeExito}"></span>
@@ -50,7 +50,6 @@
         <span class="alert-icon">✕</span>
         <span th:text="${errorMensaje}"></span>
     </div>
-    <!-- ======================================================================= -->
 
     <div class="alert-info anim-1 mb-24">
         Añade una combinación específica de <strong>color y talla</strong> para este modelo. El precio se aplicará individualmente a esta variante.
@@ -69,7 +68,7 @@
                 <div th:if="${errorDuplicado}" class="alert alert-error mb-16" th:text="${errorDuplicado}"></div>
 
                 <form th:action="@{/admin/productos/{id}/variantes/guardar(id=${producto.id})}"
-                      method="post" id="varianteForm" onsubmit="return validarFormulario()">
+                      method="post" id="varianteForm">
 
                     <input type="hidden" name="genero" th:value="${producto.genero.nombreGenero}"/>
 
@@ -128,7 +127,7 @@
                             Crear variante
                         </button>
                         <a th:href="@{/admin/productos/{id}/variantes/ver(id=${producto.id})}"
-                           class="btn btn-ghost btn-lg">Cancelar</a>
+                           class="btn btn-ghost btn-lg" id="btnCancelar">Cancelar</a>
                     </div>
                 </form>
             </div>
@@ -136,7 +135,7 @@
     </div>
 
     <!-- Modal específico para error duplicado (se conserva) -->
-    <div id="errorModal" class="modal-overlay-fixed" th:if="${errorDuplicado != null}" style="display: flex !important;">
+    <div id="errorModal" class="modal-overlay-fixed" style="display: none;">
         <div class="modal-content anim-1" style="border: 1px solid rgba(255, 59, 48, 0.3);">
             <div class="modal-icon-destruct" style="color: var(--red); background: rgba(255, 59, 48, 0.1);">
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -160,6 +159,102 @@
 <th:block layout:fragment="scripts">
     <script th:src="@{/js/searchable-field.js}" defer></script>
     <script th:src="@{/js/crear-variante.js}" defer></script>
+
+    <!-- Script de protección de cambios -->
+    <script>
+        (function() {
+            const form = document.getElementById('varianteForm');
+            const colorInput = document.getElementById('colorInput');
+            const tallaInput = document.getElementById('tallaInput');
+            const precioInput = document.getElementById('precio');
+
+            function hayCambios() {
+                return (
+                    colorInput.value.trim() !== '' ||
+                    tallaInput.value.trim() !== '' ||
+                    precioInput.value !== ''
+                );
+            }
+
+            let navegacionPendiente = '';
+
+            function mostrarModalConfirmacion(urlDestino) {
+                navegacionPendiente = urlDestino;
+                asegurarModal();
+                const modal = document.getElementById('confirmExitModal');
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            function cerrarModal() {
+                const modal = document.getElementById('confirmExitModal');
+                if (modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }
+                navegacionPendiente = '';
+            }
+
+            function confirmarSalida() {
+                const destino = navegacionPendiente;
+                cerrarModal();
+                if (destino) {
+                    window.location.href = destino;
+                }
+            }
+
+            document.getElementById('btnCancelar').addEventListener('click', function(e) {
+                if (hayCambios()) {
+                    e.preventDefault();
+                    mostrarModalConfirmacion(this.href);
+                }
+            });
+
+            const btnVolverTop = document.getElementById('btnVolverTop');
+            if (btnVolverTop) {
+                btnVolverTop.addEventListener('click', function(e) {
+                    if (hayCambios()) {
+                        e.preventDefault();
+                        mostrarModalConfirmacion(this.href);
+                    }
+                });
+            }
+
+            form.addEventListener('submit', function() {
+                window.onbeforeunload = null;
+            });
+
+            function asegurarModal() {
+                if (document.getElementById('confirmExitModal')) return;
+                const modal = document.createElement('div');
+                modal.id = 'confirmExitModal';
+                modal.className = 'modal-overlay';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-icon-destruct" style="background: rgba(245,158,11,0.1); color: var(--yellow);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="modal-title">¿Salir sin guardar?</div>
+                        <div class="modal-desc">Tienes cambios sin guardar. Si sales ahora, las modificaciones se perderán.</div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-danger" id="btnConfirmExit">Salir y perder cambios</button>
+                            <button type="button" class="btn btn-ghost" id="btnCancelExit">Cancelar</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                document.getElementById('btnConfirmExit').addEventListener('click', confirmarSalida);
+                document.getElementById('btnCancelExit').addEventListener('click', cerrarModal);
+                window.addEventListener('click', function(event) {
+                    if (event.target === modal) cerrarModal();
+                });
+            }
+        })();
+    </script>
 </th:block>
 
 </html>

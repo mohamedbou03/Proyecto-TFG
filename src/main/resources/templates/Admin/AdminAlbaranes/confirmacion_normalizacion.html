@@ -7,21 +7,19 @@
 <head>
     <title>Normalización · Admin</title>
 
-    <!-- ESTILOS EXCLUSIVOS PARA ESTA VISTA -->
     <style>
         .proveedor-fila {
             display: flex;
-            flex-direction: column;  /* Apila los boxes verticalmente */
+            flex-direction: column;
             gap: 6px;
             margin-top: 4px;
         }
         .proveedor-fila .bruto-box,
         .proveedor-fila .input-normalizado {
-            width: 100%;             /* Ambos ocupan el mismo ancho */
+            width: 100%;
             text-align: center;
             box-sizing: border-box;
         }
-
         .tabla-normalizacion-centrada {
             table-layout: auto !important;
             width: 100% !important;
@@ -34,6 +32,33 @@
         .tabla-normalizacion-centrada .input-normalizado {
             text-align: center !important;
             width: auto;
+            max-width: none;
+        }
+        #tabla-normalizacion {
+            border-collapse: separate !important;
+            border-spacing: 0;
+        }
+        /* ANCHOS DE COLUMNA */
+        #tabla-normalizacion thead th:nth-child(1),
+        #tabla-normalizacion tbody td:nth-child(1) { width: 5%; }
+        #tabla-normalizacion thead th:nth-child(2),
+        #tabla-normalizacion tbody td:nth-child(2) { width: 18%; }
+        #tabla-normalizacion thead th:nth-child(3),
+        #tabla-normalizacion tbody td:nth-child(3) { width: 15%; }
+        #tabla-normalizacion thead th:nth-child(4),
+        #tabla-normalizacion tbody td:nth-child(4) { width: 15%; }
+        #tabla-normalizacion thead th:nth-child(5),
+        #tabla-normalizacion tbody td:nth-child(5) { width: 12%; }
+        #tabla-normalizacion thead th:nth-child(6),
+        #tabla-normalizacion tbody td:nth-child(6) { width: 12%; }
+        #tabla-normalizacion thead th:nth-child(7),
+        #tabla-normalizacion tbody td:nth-child(7) { width: 8%; }
+        #tabla-normalizacion thead th:nth-child(8),
+        #tabla-normalizacion tbody td:nth-child(8) { width: 15%; }
+        /* IGUALAR ANCHO DE BRUTO E INPUT EN COLUMNA MODELO */
+        #tabla-normalizacion tbody td:nth-child(2) .bruto-box,
+        #tabla-normalizacion tbody td:nth-child(2) .input-normalizado {
+            width: 100%;
             max-width: none;
         }
     </style>
@@ -85,7 +110,7 @@
 
 <div layout:fragment="content">
 
-    <!-- Mensajes flash unificados (éxito, advertencia, error) -->
+    <!-- Mensajes flash -->
     <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
         <span class="alert-icon">✓</span>
         <span th:text="${mensajeExito}"></span>
@@ -108,20 +133,17 @@
             <input type="hidden" th:field="*{fechaBruto}"/>
             <input type="hidden" th:field="*{direccionAlbaran}"/>
 
-            <!-- ESTADÍSTICAS CON ESTILO hs-card -->
+            <!-- ESTADÍSTICAS -->
             <div class="home-stats anim-1 mb-24">
                 <div class="hs-card">
                     <div class="hs-label">Proveedor</div>
                     <div class="proveedor-fila">
                         <div class="bruto-box" th:text="${albaran.proveedorBruto}"></div>
                         <input type="text" class="input-normalizado"
-                               th:field="*{proveedor}" required
-                               th:list="'provSug'"
-                               th:classappend="${proveedorNormalizado?.estado != null ? 'estado-' + #strings.toLowerCase(proveedorNormalizado.estado) : ''}"/>
-                        <datalist id="provSug">
-                            <option th:each="s : ${proveedorNormalizado?.sugerencias}" th:value="${s}"></option>
-                        </datalist>
-                        <!-- Badge eliminado -->
+                               id="proveedorInput"
+                               th:field="*{proveedor}"
+                               th:classappend="${proveedorNormalizado?.estado != null ? 'estado-' + #strings.toLowerCase(proveedorNormalizado.estado) : ''}"
+                               autocomplete="off" spellcheck="false"/>
                     </div>
                     <div class="hs-sub">Normalizado</div>
                 </div>
@@ -138,7 +160,7 @@
             </div>
 
             <!-- TABLA DE LÍNEAS -->
-            <div class="table-card anim-2">
+            <div class="table-card anim-2" style="overflow: visible;">
                 <div class="card-header">
                     <div class="d-flex align-center gap-8">
                         <div style="width:7px;height:7px;background:var(--blue);border-radius:50%;"></div>
@@ -148,7 +170,7 @@
                 </div>
 
                 <div style="overflow-x:auto;">
-                    <table class="tabla-normalizacion-centrada">
+                    <table class="tabla-normalizacion-centrada" id="tabla-normalizacion">
                         <thead>
                         <tr>
                             <th>Cantidad</th>
@@ -163,6 +185,7 @@
                         </thead>
                         <tbody>
                         <tr th:each="linea, iterStat : ${albaran.lineas}" th:classappend="${linea.errorNormalizacion} ? ' error-linea' : ''">
+                            <!-- Datos brutos ocultos (se conservan) -->
                             <input type="hidden" th:field="*{lineas[__${iterStat.index}__].id}"/>
                             <input type="hidden" th:field="*{lineas[__${iterStat.index}__].cantidadBruto}"/>
                             <input type="hidden" th:field="*{lineas[__${iterStat.index}__].modeloBruto}"/>
@@ -173,74 +196,68 @@
                             <input type="hidden" th:field="*{lineas[__${iterStat.index}__].tallaBruto}"/>
                             <input type="hidden" th:field="*{lineas[__${iterStat.index}__].generoBruto}"/>
 
+                            <!-- Cantidad -->
                             <td>
                                 <div class="bruto-box" th:text="${linea.cantidadBruto}"></div>
                                 <input type="number" class="input-normalizado" th:field="*{lineas[__${iterStat.index}__].cantidad}" min="0" required/>
                                 <div th:if="${linea.errorNormalizacion}" class="error-msg" th:text="${linea.mensajeError}"></div>
                             </td>
+
+                            <!-- Modelo (input directo) -->
                             <td>
                                 <div class="bruto-box" th:text="${linea.modeloBruto}"></div>
-                                <input type="text" class="input-normalizado" th:field="*{lineas[__${iterStat.index}__].modelo}" required
-                                       th:list="'mSug_' + ${iterStat.index}"
-                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.modelo?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].modelo.estado) : ''}"/>
-                                <datalist th:id="'mSug_' + ${iterStat.index}">
-                                    <option th:each="s : ${normalizaciones[iterStat.index]?.modelo?.sugerencias}" th:value="${s}"></option>
-                                </datalist>
-                                <!-- Badge eliminado -->
+                                <input type="text" class="input-normalizado"
+                                       th:field="*{lineas[__${iterStat.index}__].modelo}"
+                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.modelo?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].modelo.estado) : ''}"
+                                       oninput="sincronizarColumna(this, 1)"/>
                             </td>
+
+                            <!-- Referencia -->
                             <td>
                                 <div class="bruto-box" th:text="${linea.referenciaBruto}"></div>
                                 <input type="text" class="input-normalizado" th:field="*{lineas[__${iterStat.index}__].referencia}"/>
                             </td>
+
+                            <!-- Categoría (input directo) -->
                             <td>
                                 <div class="bruto-box" th:text="${linea.categoriaBruto}"></div>
-                                <input type="text" class="input-normalizado" th:field="*{lineas[__${iterStat.index}__].categoria}" required
-                                       th:list="'catSug_' + ${iterStat.index}"
-                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.categoria?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].categoria.estado) : ''}"/>
-                                <datalist th:id="'catSug_' + ${iterStat.index}">
-                                    <option th:each="s : ${normalizaciones[iterStat.index]?.categoria?.sugerencias}" th:value="${s}"></option>
-                                </datalist>
-                                <!-- Badge eliminado -->
+                                <input type="text" class="input-normalizado"
+                                       th:field="*{lineas[__${iterStat.index}__].categoria}"
+                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.categoria?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].categoria.estado) : ''}"
+                                       oninput="sincronizarColumna(this, 3)"/>
                             </td>
+
+                            <!-- Subcategoría (input directo) -->
                             <td>
                                 <div class="bruto-box" th:text="${linea.subcategoriaBruto}"></div>
-                                <input type="text" class="input-normalizado" th:field="*{lineas[__${iterStat.index}__].subcategoria}"
-                                       th:list="'sSug_' + ${iterStat.index}"
+                                <input type="text" class="input-normalizado"
+                                       th:field="*{lineas[__${iterStat.index}__].subcategoria}"
                                        th:classappend="${normalizaciones[__${iterStat.index}__]?.subcategoria?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].subcategoria.estado) : ''}"/>
-                                <datalist th:id="'sSug_' + ${iterStat.index}">
-                                    <option th:each="s : ${normalizaciones[iterStat.index]?.subcategoria?.sugerencias}" th:value="${s}"></option>
-                                </datalist>
-                                <!-- Badge eliminado -->
                             </td>
+
+                            <!-- Color (input directo) -->
                             <td>
                                 <div class="bruto-box" th:text="${linea.colorBruto}"></div>
-                                <input type="text" class="input-normalizado" th:field="*{lineas[__${iterStat.index}__].color}" required
-                                       th:list="'colSug_' + ${iterStat.index}"
-                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.color?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].color.estado) : ''}"/>
-                                <datalist th:id="'colSug_' + ${iterStat.index}">
-                                    <option th:each="s : ${normalizaciones[iterStat.index]?.color?.sugerencias}" th:value="${s}"></option>
-                                </datalist>
-                                <!-- Badge eliminado -->
+                                <input type="text" class="input-normalizado"
+                                       th:field="*{lineas[__${iterStat.index}__].color}"
+                                       th:classappend="${normalizaciones[__${iterStat.index}__]?.color?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].color.estado) : ''}"
+                                       oninput="sincronizarColumna(this, 5)"/>
                             </td>
+
+                            <!-- Talla (input directo) -->
                             <td>
                                 <div class="bruto-box" th:text="${linea.tallaBruto}"></div>
-                                <input type="text" class="input-normalizado" th:field="*{lineas[__${iterStat.index}__].talla}" required
-                                       th:list="'tSug_' + ${iterStat.index}"
+                                <input type="text" class="input-normalizado"
+                                       th:field="*{lineas[__${iterStat.index}__].talla}"
                                        th:classappend="${normalizaciones[__${iterStat.index}__]?.talla?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].talla.estado) : ''}"/>
-                                <datalist th:id="'tSug_' + ${iterStat.index}">
-                                    <option th:each="s : ${normalizaciones[iterStat.index]?.talla?.sugerencias}" th:value="${s}"></option>
-                                </datalist>
-                                <!-- Badge eliminado -->
                             </td>
+
+                            <!-- Género (input directo) -->
                             <td>
                                 <div class="bruto-box" th:text="${linea.generoBruto}"></div>
-                                <input type="text" class="input-normalizado" th:field="*{lineas[__${iterStat.index}__].genero}" required
-                                       th:list="'gSug_' + ${iterStat.index}"
+                                <input type="text" class="input-normalizado"
+                                       th:field="*{lineas[__${iterStat.index}__].genero}"
                                        th:classappend="${normalizaciones[__${iterStat.index}__]?.genero?.estado != null ? 'estado-' + #strings.toLowerCase(normalizaciones[__${iterStat.index}__].genero.estado) : ''}"/>
-                                <datalist th:id="'gSug_' + ${iterStat.index}">
-                                    <option th:each="s : ${normalizaciones[iterStat.index]?.genero?.sugerencias}" th:value="${s}"></option>
-                                </datalist>
-                                <!-- Badge eliminado -->
                             </td>
                         </tr>
                         </tbody>
@@ -362,6 +379,58 @@
         })();
     </script>
 
+    <!-- SCRIPT DE SINCRONIZACIÓN (Modelo, Categoría, Color) -->
+    <script>
+        function sincronizarColumna(input, indiceColumna) {
+            const celda = input.closest('td');
+            if (!celda) return;
+            const filaActual = celda.parentNode;
+            const nuevoValor = input.value;
+            const brutoBox = celda.querySelector('.bruto-box');
+            if (!brutoBox) return;
+            const textoBruto = normalizar(brutoBox.textContent);
 
+            const tbody = filaActual.parentNode;
+            for (const fila of tbody.rows) {
+                if (fila === filaActual) continue;
+                const mismaCelda = fila.cells[indiceColumna];
+                if (!mismaCelda) continue;
+                const brutoBoxObj = mismaCelda.querySelector('.bruto-box');
+                if (!brutoBoxObj) continue;
+                if (normalizar(brutoBoxObj.textContent) === textoBruto) {
+                    const inputObj = mismaCelda.querySelector('.input-normalizado');
+                    if (inputObj && inputObj.value !== nuevoValor) {
+                        inputObj.value = nuevoValor;
+                    }
+                }
+            }
+        }
+
+        function normalizar(str) {
+            return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+    </script>
+
+    <script>
+        (function() {
+            const container = document.querySelector('.home-stats');
+            if (!container) return;
+            const cards = container.querySelectorAll('.hs-card');
+            if (cards.length === 0) return;
+
+            function equalizeWidths() {
+                let maxWidth = 0;
+                cards.forEach(card => { card.style.width = 'auto'; });
+                cards.forEach(card => {
+                    const w = card.scrollWidth;
+                    if (w > maxWidth) maxWidth = w;
+                });
+                cards.forEach(card => { card.style.width = maxWidth + 'px'; });
+            }
+
+            equalizeWidths();
+            window.addEventListener('resize', equalizeWidths);
+        })();
+    </script>
 </div>
 </html>

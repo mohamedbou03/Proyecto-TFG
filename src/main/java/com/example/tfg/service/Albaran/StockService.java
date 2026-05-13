@@ -174,7 +174,7 @@ public class StockService {
         return stockRepository.save(stock);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<LineaStockResumenDTO> construirResumenEntrada(Albaran albaran) {
         return albaran.getLineas().stream().map(linea -> {
             ProductoVariante pv = productoVarianteService.obtenerOCrearDesdeLinea(linea);

@@ -68,3 +68,52 @@
     });
 
 })();
+
+/* ── IGUALAR ANCHO DE TARJETAS HOME-STATS (FINAL CORREGIDO) ── */
+function equalizeHomeStats() {
+    const containers = document.querySelectorAll('.home-stats');
+    containers.forEach(container => {
+        const cards = container.querySelectorAll('.hs-card');
+        if (cards.length === 0) return;
+
+        // Resetear anchos para medir correctamente
+        cards.forEach(card => { card.style.width = 'auto'; });
+        let maxWidth = 0;
+
+        // Medir después de que el layout se haya actualizado
+        window.requestAnimationFrame(() => {
+            cards.forEach(card => {
+                const w = card.scrollWidth;
+                if (w > maxWidth) maxWidth = w;
+            });
+            // Aplicar el ancho máximo a todas
+            cards.forEach(card => { card.style.width = maxWidth + 'px'; });
+        });
+    });
+}
+
+// Ejecutar cuando todo esté listo: DOM, estilos y fuentes
+function scheduleEqualize() {
+    // Esperar al siguiente fotograma para estar seguros de que el layout está calculado
+    requestAnimationFrame(() => {
+        equalizeHomeStats();
+    });
+}
+
+// 1. Al cargar la página (fonts ready + load event como fallback)
+if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+        scheduleEqualize();
+    });
+} else {
+    window.addEventListener('load', () => {
+        scheduleEqualize();
+    });
+}
+
+// 2. Al redimensionar la ventana
+let resizeTimer;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(equalizeHomeStats, 100);
+});

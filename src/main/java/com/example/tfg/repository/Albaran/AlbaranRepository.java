@@ -36,4 +36,13 @@ public interface AlbaranRepository extends JpaRepository<Albaran, Integer> {
                                           @Param("fechaHasta") Instant fechaHasta);
 
 
+
+    @Query("SELECT a FROM Albaran a WHERE a.procesado = false " +
+            "AND (:fechaDesde IS NULL OR a.fechaCreacion >= :fechaDesde) " +
+            "AND (:fechaHasta IS NULL OR a.fechaCreacion <= :fechaHasta) " +
+            "AND (:nAlbaran IS NULL OR a.nAlbaranBruto LIKE %:nAlbaran%) " +
+            "ORDER BY a.fechaCreacion DESC")
+    List<Albaran> findPendientesConFechasYNumero(@Param("fechaDesde") Instant fechaDesde,
+                                                 @Param("fechaHasta") Instant fechaHasta,
+                                                 @Param("nAlbaran") String nAlbaran);
 }

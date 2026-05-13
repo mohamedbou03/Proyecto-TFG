@@ -117,4 +117,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer>, Jp
                                            @Param("subcategoria") String subcategoria,
                                            @Param("modelo") String modelo,
                                            @Param("genero") String genero);
+
+    List<Producto> findByCategoria(Categoria exactoBruto);
+
+    List<Producto> findByModelo(Modelo exactoBruto);
 }

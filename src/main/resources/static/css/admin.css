@@ -1336,9 +1336,16 @@ col-total.ok {
     padding: 18px 20px;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 6px;
-}
+    white-space: nowrap;
+    justify-content: space-around;
 
+}
+.modal-icon-warning {
+    background: rgba(245,158,11,0.1);
+    color: var(--yellow);
+}
 .hs-label {
     font-size: 10px;
     font-weight: 700;
@@ -3123,7 +3130,7 @@ td.text-center {
 .tabla-normalizacion-centrada .bruto-box,
 .tabla-normalizacion-centrada .input-normalizado {
     width: 100% !important;
-    max-width: 180px;          /* Ajusta según el ancho deseado para la columna */
+    max-width: none !important;          /* Ajusta según el ancho deseado para la columna */
     box-sizing: border-box;
     text-align: center !important;
     margin-left: auto !important;
@@ -3218,4 +3225,17 @@ td.text-center {
 /* Si quieres un poco de respiración en la parte inferior, ajusta el padding inferior */
 .topbar.bottom-aligned {
     padding-bottom: 8px;        /* Pequeño espacio para no pegarlo al borde del main */
+}
+
+
+/* ── TARJETAS SUPERIORES CON ANCHO IGUALADO ── */
+.home-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+
+    gap: 14px;
+}
+.home-stats .hs-card {
+    flex: 0 0 auto;
 }

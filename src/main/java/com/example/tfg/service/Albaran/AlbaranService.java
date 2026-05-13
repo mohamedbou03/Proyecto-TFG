@@ -161,10 +161,10 @@ public class AlbaranService {
      * @param fechaHasta Fecha de fin (nula si no hay filtro).
      * @return Lista de albaranes pendientes.
      */
-    public List<Albaran> pendientesDeProcesar(LocalDate fechaDesde, LocalDate fechaHasta) {
+    public List<Albaran> pendientesDeProcesar(LocalDate fechaDesde, LocalDate fechaHasta, String nAlbaran) {
         Instant desde = (fechaDesde != null) ? fechaDesde.atStartOfDay(ZoneId.systemDefault()).toInstant() : null;
         Instant hasta = (fechaHasta != null) ? fechaHasta.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant() : null;
-        return albaranRepository.findPendientesConFechas(desde, hasta);
+        return albaranRepository.findPendientesConFechasYNumero(desde, hasta, nAlbaran);
     }
 
     /**
@@ -173,7 +173,7 @@ public class AlbaranService {
      * @return Lista de albaranes pendientes.
      */
     public List<Albaran> pendientesDeProcesar() {
-        return pendientesDeProcesar(null, null);
+        return pendientesDeProcesar(null, null,null);
     }
 
     /**

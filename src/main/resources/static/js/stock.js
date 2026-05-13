@@ -44,19 +44,20 @@ function guardarCritico(input) {
 
 function actualizarEstiloFila(inputElement, nuevoMinimo) {
     const fila = inputElement.closest('tr');
-    const badge = fila.querySelector('.qty');
-    const actual = parseInt(badge.textContent);
-    badge.classList.remove('qty-ok', 'qty-low', 'qty-zero');
-    if (actual === 0) badge.classList.add('qty-zero');
-    else if (actual <= nuevoMinimo) badge.classList.add('qty-low');
-    else badge.classList.add('qty-ok');
+    const inputCantidad = fila.querySelector('.qty');
+    if (!inputCantidad) return;
+    const actual = parseInt(inputCantidad.value);
+    inputCantidad.classList.remove('qty-ok', 'qty-low', 'qty-zero');
+    if (actual === 0) inputCantidad.classList.add('qty-zero');
+    else if (actual <= nuevoMinimo) inputCantidad.classList.add('qty-low');
+    else inputCantidad.classList.add('qty-ok');
 }
 
 function recalcularContadorGlobal() {
     let contador = 0;
     document.querySelectorAll('tbody tr').forEach(fila => {
-        const badge = fila.querySelector('.qty');
-        if (badge && (badge.classList.contains('qty-low') || badge.classList.contains('qty-zero'))) {
+        const inputCantidad = fila.querySelector('.qty');
+        if (inputCantidad && (inputCantidad.classList.contains('qty-low') || inputCantidad.classList.contains('qty-zero'))) {
             contador++;
         }
     });
@@ -67,12 +68,13 @@ function recalcularContadorGlobal() {
 // ── Ajustar cantidad (+/-) ───────────────────────────────────
 function ajustarCantidad(id, delta) {
     const fila = document.querySelector(`tr[data-stock-id="${id}"]`);
-    const badge = fila?.querySelector('.qty');
+    const inputCantidad = fila?.querySelector('.qty');
     const minInput = fila?.querySelector('.input-critico');
-    const actual = parseInt(badge?.textContent ?? '0');
-    const nueva = Math.max(0, actual + delta);
+    if (!inputCantidad) return;
+    let nueva = Math.max(0, parseInt(inputCantidad.value) + delta);
     const params = new URLSearchParams({ id, delta });
-    if (badge) badge.style.opacity = '0.5';
+    inputCantidad.style.opacity = '0.5';
+    inputCantidad.dataset.programmatic = 'true';
 
     fetch('/admin/stock/ajustar', {
         method: 'POST',
@@ -84,22 +86,24 @@ function ajustarCantidad(id, delta) {
             return res.text();
         })
         .then(() => {
-            if (badge) {
-                badge.textContent = nueva;
-                badge.style.opacity = '1';
-                const minimo = parseInt(minInput?.value ?? '0');
-                badge.classList.remove('qty-ok', 'qty-low', 'qty-zero');
-                if (nueva === 0) badge.classList.add('qty-zero');
-                else if (nueva <= minimo) badge.classList.add('qty-low');
-                else badge.classList.add('qty-ok');
-            }
+            inputCantidad.value = nueva;
+            inputCantidad.style.opacity = '1';
+            const minimo = parseInt(minInput?.value ?? '0');
+            inputCantidad.classList.remove('qty-ok', 'qty-low', 'qty-zero');
+            if (nueva === 0) inputCantidad.classList.add('qty-zero');
+            else if (nueva <= minimo) inputCantidad.classList.add('qty-low');
+            else inputCantidad.classList.add('qty-ok');
             recalcularContadorGlobal();
             actualizarTotalGlobal(delta);
+            inputCantidad.setAttribute('data-original-value', nueva);
         })
         .catch(err => {
             console.error(err);
-            if (badge) badge.style.opacity = '1';
+            inputCantidad.style.opacity = '1';
             alert('Error al ajustar la cantidad.');
+        })
+        .finally(() => {
+            delete inputCantidad.dataset.programmatic;
         });
 }
 
@@ -148,7 +152,6 @@ let mostrarSoloCriticos = false;
 const btnToggle = document.getElementById('toggleCriticosBtn');
 
 if (btnToggle) {
-    // Guardamos el HTML original (contiene el SVG de alerta y el texto inicial)
     const htmlOriginal = btnToggle.innerHTML;
 
     btnToggle.addEventListener('click', function() {
@@ -157,11 +160,11 @@ if (btnToggle) {
         let visibles = 0;
 
         filas.forEach(fila => {
-            const badgeCantidad = fila.querySelector('.qty');
+            const inputCantidad = fila.querySelector('.qty');
             const inputMinimo = fila.querySelector('.input-critico');
-            if (!badgeCantidad || !inputMinimo) return;
+            if (!inputCantidad || !inputMinimo) return;
 
-            const cantidad = parseInt(badgeCantidad.textContent);
+            const cantidad = parseInt(inputCantidad.value);
             const minimo = parseInt(inputMinimo.value);
             const esCritico = cantidad <= minimo;
 
@@ -173,14 +176,12 @@ if (btnToggle) {
             }
         });
 
-        // Cambiar solo el texto, manteniendo el SVG intacto
         if (mostrarSoloCriticos) {
             btnToggle.innerHTML = htmlOriginal.replace(/Ver solo críticos|Ver todos/g, 'Ver todos');
         } else {
             btnToggle.innerHTML = htmlOriginal.replace(/Ver solo críticos|Ver todos/g, 'Ver solo críticos');
         }
 
-        // Actualizar el contador de la barra
         const countBadge = document.querySelector('.count-badge');
         if (countBadge) {
             const totalReal = document.querySelectorAll('tbody tr').length;
@@ -193,10 +194,10 @@ if (btnToggle) {
 let ordenActual = 'none';
 
 function obtenerDiferencia(fila) {
-    const badge = fila.querySelector('.qty');
+    const inputCantidad = fila.querySelector('.qty');
     const inputMin = fila.querySelector('.input-critico');
-    if (!badge || !inputMin) return 0;
-    const cantidad = parseInt(badge.textContent) || 0;
+    if (!inputCantidad || !inputMin) return 0;
+    const cantidad = parseInt(inputCantidad.value) || 0;
     const minimo = parseInt(inputMin.value) || 0;
     return cantidad - minimo;
 }
@@ -230,3 +231,141 @@ if (sortBtn) {
         }
     });
 }
+
+
+/* ── COLOREAR TODOS LOS INPUTS DE EXISTENCIAS AL CARGAR ───── */
+(function() {
+    function colorearInputs() {
+        document.querySelectorAll('.input-cantidad-editable').forEach(function(input) {
+            const fila = input.closest('tr');
+            const minInput = fila.querySelector('.input-critico');
+            if (!minInput) return;
+            const cantidad = parseInt(input.value) || 0;
+            const minimo = parseInt(minInput.value) || 0;
+            input.classList.remove('qty-ok', 'qty-low', 'qty-zero');
+            if (cantidad === 0) {
+                input.classList.add('qty-zero');
+            } else if (cantidad <= minimo) {
+                input.classList.add('qty-low');
+            } else {
+                input.classList.add('qty-ok');
+            }
+        });
+        recalcularContadorGlobal(); // actualizar el indicador de críticos
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', colorearInputs);
+    } else {
+        colorearInputs();
+    }
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   EDICIÓN MANUAL DE CANTIDAD – MODAL CREADO DINÁMICAMENTE
+   ───────────────────────────────────────────────────────────── */
+(function() {
+    let inputEditando = null;
+    let valorOriginal = null;
+    let idStock = null;
+    let deltaStock = 0;
+    let modalElement = null;
+
+    // Crear el modal una sola vez
+    function asegurarModal() {
+        if (document.getElementById('confirmCantidadModal')) return;
+        const modal = document.createElement('div');
+        modal.id = 'confirmCantidadModal';
+        modal.className = 'modal-overlay';
+        modal.style.display = 'none';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-icon-destruct" style="background: rgba(245,158,11,0.1); color: var(--yellow);">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <div class="modal-title">¿Modificar existencias?</div>
+                <div class="modal-desc" id="confirmCantidadMsg">Vas a cambiar la cantidad de este artículo.</div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" id="btnConfirmCantidad">Cambiar</button>
+                    <button type="button" class="btn btn-ghost" id="btnCancelCantidad">Cancelar</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modalElement = modal;
+    }
+
+    function mostrarModal(mensaje) {
+        asegurarModal();
+        document.getElementById('confirmCantidadMsg').innerHTML = mensaje;
+        modalElement.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarModal() {
+        if (!modalElement) return;
+        modalElement.style.display = 'none';
+        document.body.style.overflow = '';
+        if (inputEditando && valorOriginal !== null) {
+            inputEditando.value = valorOriginal;
+            inputEditando = null;
+        }
+    }
+
+    // Guardar valor original al enfocar
+    document.addEventListener('focusin', function(e) {
+        if (!e.target.classList.contains('input-cantidad-editable')) return;
+        e.target.setAttribute('data-original-value', e.target.value);
+    });
+
+    // Al perder el foco, comprobar cambios y mostrar el modal
+    document.addEventListener('blur', function(e) {
+        if (!e.target.classList.contains('input-cantidad-editable')) return;
+        const input = e.target;
+        if (input.dataset.programmatic) return;
+
+        const original = parseInt(input.getAttribute('data-original-value') || input.value);
+        const actual   = parseInt(input.value);
+
+        if (isNaN(actual) || actual === original) {
+            input.value = original;
+            return;
+        }
+        if (actual < 0) {
+            input.value = original;
+            alert('La cantidad no puede ser negativa.');
+            return;
+        }
+
+        inputEditando = input;
+        valorOriginal = original;
+        idStock = input.getAttribute('data-id');
+        deltaStock = actual - original;
+
+        const fila = input.closest('tr');
+        const modelo = fila.querySelector('.mono')?.textContent || 'SKU desconocido';
+        const msg = `Vas a cambiar la cantidad de <strong>${modelo}</strong> de <strong>${original}</strong> a <strong>${actual}</strong>. ¿Confirmas?`;
+        mostrarModal(msg);
+    }, true);
+
+    // Delegación de eventos para los botones del modal
+    document.addEventListener('click', function(e) {
+        if (e.target.id === 'btnConfirmCantidad') {
+            if (!inputEditando) return;
+            inputEditando.value = valorOriginal;
+            inputEditando.setAttribute('data-original-value', valorOriginal + deltaStock);
+            cerrarModal();
+            ajustarCantidad(idStock, deltaStock);
+        }
+        if (e.target.id === 'btnCancelCantidad') {
+            cerrarModal();
+        }
+        if (e.target.id === 'confirmCantidadModal') {
+            cerrarModal();
+        }
+    });
+})();

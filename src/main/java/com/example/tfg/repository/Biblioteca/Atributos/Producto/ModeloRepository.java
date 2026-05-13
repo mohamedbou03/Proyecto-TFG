@@ -1,5 +1,6 @@
 package com.example.tfg.repository.Biblioteca.Atributos.Producto;
 
+import com.example.tfg.model.Biblioteca.Atributos.producto.Categoria;
 import com.example.tfg.model.Biblioteca.Atributos.producto.Color;
 import com.example.tfg.model.Biblioteca.Atributos.producto.Modelo;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -39,4 +40,5 @@ public interface ModeloRepository extends JpaRepository<Modelo, Long> {
            "ORDER BY m.nombreModelo")
     List<String> findNombresByContaining(@Param("q") String q);
 
+    List<Modelo> findByCategoria(Categoria exactoBruto);
 }

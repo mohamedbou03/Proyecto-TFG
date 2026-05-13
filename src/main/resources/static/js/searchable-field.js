@@ -2,7 +2,8 @@
  * searchable-field.js
  * Componente de input con autocompletado y creación dinámica.
  * Reutilizado en: crear_producto, editar_producto,
- *                 crear_productovariante, editar_productovariante
+ *                 crear_productovariante, editar_productovariante,
+ *                 confirmacion_normalizacion (con localData)
  *
  * Depende de clases CSS en admin.css:
  *   .searchable-select-wrapper  .searchable-dropdown  .open
@@ -15,17 +16,20 @@ class SearchableField {
         this.clearBtn    = document.getElementById(cfg.clearBtnId);
         this.hidden      = document.getElementById(cfg.hiddenId);
         this.dropdown    = document.getElementById(cfg.dropdownId);
-        this.url         = cfg.url;
-        this.prop        = cfg.prop;
+        this.url         = cfg.url || null;
+        this.prop        = cfg.prop || 'nombre';
         this.allowCreate = cfg.allowCreate !== false;
         this.required    = cfg.required || false;
+
+        // ---- NUEVO: soporte de datos locales ----
+        /** @type {Array|null} */
+        this.localData = cfg.localData || null;   // array de strings (o array de objetos con [prop])
 
         this._focusIdx = -1;
         this._items    = [];
         this._timer    = null;
         this._open     = false;
 
-        // Mostrar × si ya tiene valor al cargar (modo edición)
         this._syncClear();
         this._bind();
     }
@@ -34,7 +38,7 @@ class SearchableField {
         this.input.addEventListener('input', () => {
             this._syncClear();
             clearTimeout(this._timer);
-            this._timer = setTimeout(() => this._search(this.input.value.trim()), 280);
+            this._timer = setTimeout(() => this._search(this.input.value.trim()), 200); // un poco más rápido en local
         });
 
         this.input.addEventListener('focus', () => {
@@ -62,6 +66,13 @@ class SearchableField {
     }
 
     async _search(q) {
+        if (this.localData) {
+            // ---- BÚSQUEDA LOCAL ----
+            this._searchLocal(q);
+            return;
+        }
+
+        // ---- BÚSQUEDA REMOTA ----
         const wrap = this.input.parentElement;
         wrap.classList.add('ss-loading');
         try {
@@ -75,6 +86,50 @@ class SearchableField {
         }
     }
 
+    /**
+     * Búsqueda local: filtra el array de strings u objetos según q.
+     */
+    _searchLocal(q) {
+        // Convertir a array de objetos con la propiedad uniforme si son strings
+        let source = [];
+        if (this.localData) {
+            source = this.localData.map(item => {
+                if (typeof item === 'string') {
+                    return { [this.prop]: item };
+                }
+                return item; // ya es un objeto
+            });
+        }
+
+        // Filtrar
+        let filtered = source;
+        if (q) {
+            const qNorm = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            filtered = source.filter(item => {
+                const val = item[this.prop] || '';
+                const valNorm = val.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                return valNorm.includes(qNorm);
+            });
+        }
+
+        // Ordenar: primero los que empiezan por q
+        if (q) {
+            const qNorm = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            filtered.sort((a, b) => {
+                const na = norm(a[this.prop] || '');
+                const nb = norm(b[this.prop] || '');
+                const startsA = na.startsWith(qNorm) ? 0 : 1;
+                const startsB = nb.startsWith(qNorm) ? 0 : 1;
+                return startsA - startsB || na.localeCompare(nb);
+            });
+        } else {
+            filtered.sort((a, b) => (a[this.prop] || '').localeCompare(b[this.prop] || ''));
+        }
+
+        this._render(filtered, q);
+    }
+
     _render(items, q) {
         this._focusIdx = -1;
         this._items    = [];
@@ -82,15 +137,7 @@ class SearchableField {
         const norm  = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const normQ = norm(q);
 
-        if (normQ) {
-            items.sort((a, b) => {
-                const na = norm(a[this.prop] || '');
-                const nb = norm(b[this.prop] || '');
-                return (na.startsWith(normQ) ? 0 : 1) - (nb.startsWith(normQ) ? 0 : 1)
-                    || na.localeCompare(nb);
-            });
-        }
-
+        // items ya vienen ordenados de _search o _searchLocal
         const exactMatch = items.some(i => norm(i[this.prop] || '') === normQ);
         let html = '';
 

@@ -1,5 +1,6 @@
 package com.example.tfg.repository.Biblioteca.Atributos.Producto;
 
+import com.example.tfg.model.Biblioteca.Atributos.producto.Categoria;
 import com.example.tfg.model.Biblioteca.Atributos.producto.Talla;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -36,4 +37,6 @@ public interface TallaRepository extends JpaRepository<Talla, Long> {
            "WHERE LOWER(t.nombreTalla) LIKE LOWER(CONCAT('%', :q, '%')) " +
            "ORDER BY t.nombreTalla")
     List<String> findNombresByContaining(@Param("q") String q);
+
+    List<Talla> findByCategoria(Categoria exactoBruto);
 }

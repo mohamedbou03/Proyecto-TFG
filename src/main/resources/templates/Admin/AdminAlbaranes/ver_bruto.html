@@ -61,6 +61,20 @@
             Revisa el contenido extraído mediante OCR y el listado de líneas detectadas antes de iniciar la normalización.
         </div>
 
+        <!-- Mensajes flash unificados -->
+        <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+            <span class="alert-icon">✓</span>
+            <span th:text="${mensajeExito}"></span>
+        </div>
+        <div th:if="${mensajeAdvertencia}" class="alert alert-warning anim-1 mb-24">
+            <span class="alert-icon">⚠</span>
+            <span th:text="${mensajeAdvertencia}"></span>
+        </div>
+        <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+            <span class="alert-icon">✕</span>
+            <span th:text="${errorMensaje}"></span>
+        </div>
+
         <!-- Estadísticas con estilo hs-card (como en Stock Actualizado) -->
         <div class="home-stats anim-2 mb-24">
             <div class="hs-card">
@@ -135,16 +149,6 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-
-        <!-- Mensajes flash -->
-        <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
-            <span class="alert-icon">✓</span>
-            <span th:text="${mensajeExito}"></span>
-        </div>
-        <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
-            <span class="alert-icon">✕</span>
-            <span th:text="${errorMensaje}"></span>
         </div>
 
     </div><!-- /norm-page-container -->

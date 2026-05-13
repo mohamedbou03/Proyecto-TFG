@@ -6,12 +6,18 @@ import com.example.tfg.model.Biblioteca.Alias.Albaran.ProveedorAlias;
 import com.example.tfg.model.Biblioteca.Alias.Atributos.*;
 import com.example.tfg.model.Biblioteca.Atributos.albaran.Proveedor;
 import com.example.tfg.model.Biblioteca.Atributos.producto.*;
+import com.example.tfg.model.Producto.Producto;
+import com.example.tfg.model.Producto.ProductoVariante;
 import com.example.tfg.repository.Biblioteca.Alias.Albaran.ProveedorAliasRepository;
 import com.example.tfg.repository.Biblioteca.Alias.Producto.*;
 import com.example.tfg.repository.Biblioteca.Atributos.Albaran.ProveedorRepository;
 import com.example.tfg.repository.Biblioteca.Atributos.Producto.*;
-import jakarta.transaction.Transactional;
+import com.example.tfg.repository.Producto.ProductoRepository;
+import com.example.tfg.repository.Producto.ProductoVarianteRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional
@@ -32,6 +38,9 @@ public class CatalogoService {
     private final ProveedorAliasRepository proveedorAliasRepository;
     private final SubcategoriaAliasRepository subcategoriaAliasRepository;
 
+    private final ProductoRepository productoRepository;
+    private final ProductoVarianteRepository productoVarianteRepository;
+
     public CatalogoService(
             CategoriaRepository categoriaRepository,
             ModeloRepository modeloRepository,
@@ -45,7 +54,9 @@ public class CatalogoService {
             TallaAliasRepository tallaAliasRepository,
             ColorAliasRepository colorAliasRepository,
             ProveedorAliasRepository proveedorAliasRepository,
-            SubcategoriaAliasRepository subcategoriaAliasRepository) {
+            SubcategoriaAliasRepository subcategoriaAliasRepository,
+            ProductoRepository productoRepository,
+            ProductoVarianteRepository productoVarianteRepository) {
         this.categoriaRepository = categoriaRepository;
         this.modeloRepository = modeloRepository;
         this.proveedorRepository = proveedorRepository;
@@ -59,6 +70,8 @@ public class CatalogoService {
         this.colorAliasRepository = colorAliasRepository;
         this.proveedorAliasRepository = proveedorAliasRepository;
         this.subcategoriaAliasRepository = subcategoriaAliasRepository;
+        this.productoRepository = productoRepository;
+        this.productoVarianteRepository = productoVarianteRepository;
     }
 
     public void persistirAtributosConfirmados(Albaran albaran) {
@@ -97,7 +110,6 @@ public class CatalogoService {
                 ProveedorAlias nuevo = new ProveedorAlias();
                 nuevo.setProveedor(destino);
                 nuevo.setValorBruto(brutoNorm);
-                // ✅ NO ponemos nuevo.setId() - Hibernate lo genera automáticamente
                 proveedorAliasRepository.save(nuevo);
             } else if (!aliasExistente.getProveedor().getId().equals(destino.getId())) {
                 aliasExistente.setProveedor(destino);
@@ -113,14 +125,21 @@ public class CatalogoService {
         String destNorm = normalizar(normalizado);
 
         Color exactoBruto = colorRepository.findByNombreColorIgnoreCase(brutoNorm);
-        Color destino = colorRepository.findByNombreColorIgnoreCase(destNorm);
-        if (destino == null) {
-            destino = new Color();
-            destino.setNombreColor(destNorm);
-            destino = colorRepository.save(destino);
+        Color destinoBuscado = colorRepository.findByNombreColorIgnoreCase(destNorm);
+
+        final Color destinoFinal;
+        if (destinoBuscado == null) {
+            Color nuevo = new Color();
+            nuevo.setNombreColor(destNorm);
+            destinoFinal = colorRepository.save(nuevo);
+        } else {
+            destinoFinal = destinoBuscado;
         }
 
-        if (exactoBruto != null && !exactoBruto.getId().equals(destino.getId())) {
+        if (exactoBruto != null && !exactoBruto.getId().equals(destinoFinal.getId())) {
+            List<ProductoVariante> variantes = productoVarianteRepository.findByColor(exactoBruto);
+            variantes.forEach(v -> v.setColor(destinoFinal));
+            productoVarianteRepository.saveAll(variantes);
             colorRepository.delete(exactoBruto);
         }
 
@@ -128,11 +147,11 @@ public class CatalogoService {
             ColorAlias aliasExistente = colorAliasRepository.findByValorBrutoIgnoreCase(brutoNorm);
             if (aliasExistente == null) {
                 ColorAlias nuevo = new ColorAlias();
-                nuevo.setColor(destino);
+                nuevo.setColor(destinoFinal);
                 nuevo.setValorBruto(brutoNorm);
                 colorAliasRepository.save(nuevo);
-            } else if (!aliasExistente.getColor().getId().equals(destino.getId())) {
-                aliasExistente.setColor(destino);
+            } else if (!aliasExistente.getColor().getId().equals(destinoFinal.getId())) {
+                aliasExistente.setColor(destinoFinal);
                 colorAliasRepository.save(aliasExistente);
             }
         }
@@ -145,14 +164,34 @@ public class CatalogoService {
         String destNorm = normalizar(normalizado);
 
         Categoria exactoBruto = categoriaRepository.findByNombreCategoriaIgnoreCase(brutoNorm);
-        Categoria destino = categoriaRepository.findByNombreCategoriaIgnoreCase(destNorm);
-        if (destino == null) {
-            destino = new Categoria();
-            destino.setNombreCategoria(destNorm);
-            destino = categoriaRepository.save(destino);
+        Categoria destinoBuscado = categoriaRepository.findByNombreCategoriaIgnoreCase(destNorm);
+
+        final Categoria destinoFinal;
+        if (destinoBuscado == null) {
+            Categoria nuevo = new Categoria();
+            nuevo.setNombreCategoria(destNorm);
+            destinoFinal = categoriaRepository.save(nuevo);
+        } else {
+            destinoFinal = destinoBuscado;
         }
 
-        if (exactoBruto != null && !exactoBruto.getId().equals(destino.getId())) {
+        if (exactoBruto != null && !exactoBruto.getId().equals(destinoFinal.getId())) {
+            List<Producto> productos = productoRepository.findByCategoria(exactoBruto);
+            productos.forEach(p -> p.setCategoria(destinoFinal));
+            productoRepository.saveAll(productos);
+
+            List<Modelo> modelos = modeloRepository.findByCategoria(exactoBruto);
+            modelos.forEach(m -> m.setCategoria(destinoFinal));
+            modeloRepository.saveAll(modelos);
+
+            List<Talla> tallas = tallaRepository.findByCategoria(exactoBruto);
+            tallas.forEach(t -> t.setCategoria(destinoFinal));
+            tallaRepository.saveAll(tallas);
+
+            List<Subcategoria> subcategorias = subcategoriaRepository.findByCategoria(exactoBruto);
+            subcategorias.forEach(s -> s.setCategoria(destinoFinal));
+            subcategoriaRepository.saveAll(subcategorias);
+
             categoriaRepository.delete(exactoBruto);
         }
 
@@ -160,24 +199,23 @@ public class CatalogoService {
             CategoriaAlias aliasExistente = categoriaAliasRepository.findByValorBrutoIgnoreCase(brutoNorm);
             if (aliasExistente == null) {
                 CategoriaAlias nuevo = new CategoriaAlias();
-                nuevo.setCategoria(destino);
+                nuevo.setCategoria(destinoFinal);
                 nuevo.setValorBruto(brutoNorm);
                 categoriaAliasRepository.save(nuevo);
-            } else if (!aliasExistente.getCategoria().getId().equals(destino.getId())) {
-                aliasExistente.setCategoria(destino);
+            } else if (!aliasExistente.getCategoria().getId().equals(destinoFinal.getId())) {
+                aliasExistente.setCategoria(destinoFinal);
                 categoriaAliasRepository.save(aliasExistente);
             }
         }
     }
 
-    /* ─── MODELO (asociado a Categoría) ─────────────────────── */
+    /* ─── MODELO ─────────────────────────────────────────────── */
     private void confirmarModelo(String bruto, String normalizado, String nombreCategoria) {
         if (bruto == null || normalizado == null) return;
 
         String brutoNorm = normalizar(bruto);
         String destNorm = normalizar(normalizado);
 
-        // Buscamos la categoría (la necesitaremos si creamos el modelo)
         Categoria categoria = categoriaRepository.findByNombreCategoriaIgnoreCase(normalizar(nombreCategoria));
         if (categoria == null) {
             categoria = new Categoria();
@@ -185,38 +223,41 @@ public class CatalogoService {
             categoria = categoriaRepository.save(categoria);
         }
 
-        // Búsqueda del modelo exacto bruto (solo por nombre)
         Modelo exactoBruto = modeloRepository.findByNombreModeloIgnoreCase(brutoNorm);
+        Modelo destinoBuscado = modeloRepository.findByNombreModeloIgnoreCase(destNorm);
 
-        // Búsqueda o creación del modelo destino (solo por nombre)
-        Modelo destino = modeloRepository.findByNombreModeloIgnoreCase(destNorm);
-        if (destino == null) {
-            destino = new Modelo();
-            destino.setNombreModelo(destNorm);
-            destino.setCategoria(categoria);   // asignamos categoría
-            destino = modeloRepository.save(destino);
+        final Modelo destinoFinal;
+        if (destinoBuscado == null) {
+            Modelo nuevo = new Modelo();
+            nuevo.setNombreModelo(destNorm);
+            nuevo.setCategoria(categoria);
+            destinoFinal = modeloRepository.save(nuevo);
+        } else {
+            destinoFinal = destinoBuscado;
         }
 
-        // Degradar exacto antiguo si es diferente
-        if (exactoBruto != null && !exactoBruto.getId().equals(destino.getId())) {
+        if (exactoBruto != null && !exactoBruto.getId().equals(destinoFinal.getId())) {
+            List<Producto> productos = productoRepository.findByModelo(exactoBruto);
+            productos.forEach(p -> p.setModelo(destinoFinal));
+            productoRepository.saveAll(productos);
             modeloRepository.delete(exactoBruto);
         }
 
-        // Gestionar alias
         if (!brutoNorm.equalsIgnoreCase(destNorm)) {
             ModeloAlias aliasExistente = modeloAliasRepository.findByValorBrutoIgnoreCase(brutoNorm);
             if (aliasExistente == null) {
                 ModeloAlias nuevo = new ModeloAlias();
-                nuevo.setModelo(destino);
+                nuevo.setModelo(destinoFinal);
                 nuevo.setValorBruto(brutoNorm);
                 modeloAliasRepository.save(nuevo);
-            } else if (!aliasExistente.getModelo().getId().equals(destino.getId())) {
-                aliasExistente.setModelo(destino);
+            } else if (!aliasExistente.getModelo().getId().equals(destinoFinal.getId())) {
+                aliasExistente.setModelo(destinoFinal);
                 modeloAliasRepository.save(aliasExistente);
             }
         }
     }
-    /* ─── TALLA (asociada a Categoría) ───────────────────────── */
+
+    /* ─── TALLA ───────────────────────────────────────────────── */
     private void confirmarTalla(String bruto, String normalizado, String nombreCategoria) {
         if (bruto == null || normalizado == null) return;
         String brutoNorm = normalizar(bruto);
@@ -230,15 +271,22 @@ public class CatalogoService {
         }
 
         Talla exactoBruto = tallaRepository.findByNombreTallaIgnoreCase(brutoNorm);
-        Talla destino = tallaRepository.findByNombreTallaIgnoreCase(destNorm);
-        if (destino == null) {
-            destino = new Talla();
-            destino.setNombreTalla(destNorm);
-            destino.setCategoria(categoria);
-            destino = tallaRepository.save(destino);
+        Talla destinoBuscado = tallaRepository.findByNombreTallaIgnoreCase(destNorm);
+
+        final Talla destinoFinal;
+        if (destinoBuscado == null) {
+            Talla nuevo = new Talla();
+            nuevo.setNombreTalla(destNorm);
+            nuevo.setCategoria(categoria);
+            destinoFinal = tallaRepository.save(nuevo);
+        } else {
+            destinoFinal = destinoBuscado;
         }
 
-        if (exactoBruto != null && !exactoBruto.getId().equals(destino.getId())) {
+        if (exactoBruto != null && !exactoBruto.getId().equals(destinoFinal.getId())) {
+            List<ProductoVariante> variantes = productoVarianteRepository.findByTalla(exactoBruto);
+            variantes.forEach(v -> v.setTalla(destinoFinal));
+            productoVarianteRepository.saveAll(variantes);
             tallaRepository.delete(exactoBruto);
         }
 
@@ -246,17 +294,17 @@ public class CatalogoService {
             TallaAlias aliasExistente = tallaAliasRepository.findByValorBrutoIgnoreCase(brutoNorm);
             if (aliasExistente == null) {
                 TallaAlias nuevo = new TallaAlias();
-                nuevo.setTalla(destino);
+                nuevo.setTalla(destinoFinal);
                 nuevo.setValorBruto(brutoNorm);
                 tallaAliasRepository.save(nuevo);
-            } else if (!aliasExistente.getTalla().getId().equals(destino.getId())) {
-                aliasExistente.setTalla(destino);
+            } else if (!aliasExistente.getTalla().getId().equals(destinoFinal.getId())) {
+                aliasExistente.setTalla(destinoFinal);
                 tallaAliasRepository.save(aliasExistente);
             }
         }
     }
 
-    /* ─── GÉNERO (sin alias) ───────────────────────────────── */
+    /* ─── GÉNERO ─────────────────────────────────────────────── */
     private void confirmarGenero(String bruto, String normalizado) {
         if (bruto == null || normalizado == null) return;
         String destNorm = normalizar(normalizado);
@@ -267,7 +315,7 @@ public class CatalogoService {
         }
     }
 
-    /* ─── SUBCATEGORÍA (opcional, con alias) ────────────────── */
+    /* ─── SUBCATEGORÍA ────────────────────────────────────────── */
     private void confirmarSubcategoria(String bruto, String normalizado, String nombreCategoria) {
         if (normalizado == null || normalizado.isBlank()) return;
         String destNorm = normalizar(normalizado);
@@ -288,7 +336,6 @@ public class CatalogoService {
             destino = subcategoriaRepository.save(destino);
         }
 
-        // Si había un valor bruto diferente, gestionamos alias
         if (!brutoNorm.equalsIgnoreCase(destNorm)) {
             SubcategoriaAlias aliasExistente = subcategoriaAliasRepository.findByValorBrutoIgnoreCase(brutoNorm);
             if (aliasExistente == null) {

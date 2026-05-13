@@ -1,5 +1,6 @@
 package com.example.tfg.repository.Biblioteca.Atributos.Producto;
 
+import com.example.tfg.model.Biblioteca.Atributos.producto.Categoria;
 import com.example.tfg.model.Biblioteca.Atributos.producto.Subcategoria;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -41,4 +42,6 @@ public interface SubcategoriaRepository extends JpaRepository<Subcategoria, Inte
            "WHERE LOWER(s.nombreSubcategoria) LIKE LOWER(CONCAT('%', :q, '%')) " +
            "ORDER BY s.nombreSubcategoria")
     List<String> findNombresByContaining(@Param("q") String q);
+
+    List<Subcategoria> findByCategoria(Categoria exactoBruto);
 }

@@ -122,8 +122,7 @@ public class AlbaranController {
             if (albaranService.existeAlbaranDuplicado(albaran.getProveedorBruto(), albaran.getNAlbaranBruto())) {
                 model.addAttribute("esDuplicado", true);
                 model.addAttribute("albaranPendiente", albaran);
-                model.addAttribute("errorMensaje", "Este albarán ya existe en Kronos Kore. Verifique el número de albarán.");
-                return "Admin/AdminAlbaranes/subir";
+                model.addAttribute("mensajeAdvertencia", "Este albarán ya existe en Kronos Kore. Verifique el número de albarán.");                return "Admin/AdminAlbaranes/subir";
             }
 
             // --- Paso 3: Guardado físico del archivo PDF en el sistema de archivos ---
@@ -296,13 +295,15 @@ public class AlbaranController {
     public String listarPendientes(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaDesde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaHasta,
+            @RequestParam(required = false) String nAlbaran,
             Model model) {
 
-        List<Albaran> albaranes = albaranService.pendientesDeProcesar(fechaDesde, fechaHasta);
+        List<Albaran> albaranes = albaranService.pendientesDeProcesar(fechaDesde, fechaHasta, nAlbaran);
 
         model.addAttribute("albaranes", albaranes);
         model.addAttribute("fechaDesde", fechaDesde);
         model.addAttribute("fechaHasta", fechaHasta);
+        model.addAttribute("nAlbaran", nAlbaran);
 
         return "Admin/AdminAlbaranes/pendientes";
     }
@@ -343,4 +344,6 @@ public class AlbaranController {
     public boolean verificarDuplicado(@RequestParam String proveedor, @RequestParam String numero) {
         return albaranService.existeAlbaranDuplicado(proveedor, numero);
     }
+
+
 }

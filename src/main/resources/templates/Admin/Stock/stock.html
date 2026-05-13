@@ -4,7 +4,30 @@
       layout:decorate="~{Admin/layout/_layout}"
       lang="es">
 
-<head><title>Control de Stock · Admin</title></head>
+<head><title>Control de Stock · Admin</title>
+    <style>
+    /* Ocultar spinners en input number */
+    .input-cantidad-editable::-webkit-outer-spin-button,
+    .input-cantidad-editable::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+    }
+    .input-cantidad-editable {
+    -moz-appearance: textfield;
+    }
+
+    /* ── Quitar flechas/spinners de los inputs de existencias ── */
+    .qty.input-cantidad-editable::-webkit-outer-spin-button,
+    .qty.input-cantidad-editable::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+    }
+
+    .qty.input-cantidad-editable {
+    -moz-appearance: textfield; /* Firefox */
+    }</style>
+
+</head>
 
 <th:block layout:fragment="breadcrumb">Control de Stock</th:block>
 
@@ -21,6 +44,19 @@
 </th:block>
 
 <div layout:fragment="content">
+
+    <div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
+        <span class="alert-icon">✓</span>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeAdvertencia}" class="alert alert-warning anim-1 mb-24">
+        <span class="alert-icon">⚠</span>
+        <span th:text="${mensajeAdvertencia}"></span>
+    </div>
+    <div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
+        <span class="alert-icon">✕</span>
+        <span th:text="${errorMensaje}"></span>
+    </div>
 
     <!-- Búsqueda inteligente -->
     <div class="filters-card anim-2">
@@ -120,15 +156,20 @@
                         <div style="font-size:11px; color:var(--text-muted);" th:text="${linea.productoVariante.genero.getNombreGenero()}"></div>
                     </td>
 
-                    <!-- Existencias con controles (centrado) -->
+                    <!-- Existencias con controles + input editable -->
                     <td class="text-center">
                         <div class="qty-wrapper" style="justify-content: center;">
                             <button class="stock-btn" th:onclick="'ajustarCantidad(' + ${linea.id} + ', -1)'">−</button>
-                            <span th:class="${linea.cantidad == 0 ? 'qty qty-zero' : (linea.cantidad <= linea.stockCritico ? 'qty qty-low' : 'qty qty-ok')}" th:text="${linea.cantidad}">0</span>
+                            <input type="number"
+                                   class="input-cantidad-editable qty"
+                                   th:value="${linea.cantidad}"
+                                   th:attr="data-id=${linea.id}"
+                                   data-original-value="${linea.cantidad}"
+                                   min="0"
+                                   style="width:60px; text-align:center;" />
                             <button class="stock-btn" th:onclick="'ajustarCantidad(' + ${linea.id} + ', 1)'">+</button>
                         </div>
                     </td>
-
                     <!-- Stock mínimo editable (centrado) -->
                     <td class="text-center">
                         <div class="min-wrapper" style="justify-content: center;">
@@ -158,16 +199,6 @@
     </div>
 </div>
 
-<!-- Mensajes flash -->
-<div th:if="${mensajeExito}" class="alert alert-success anim-1 mb-24">
-    <span class="alert-icon">✓</span>
-    <span th:text="${mensajeExito}"></span>
-</div>
-<div th:if="${errorMensaje}" class="alert alert-error anim-1 mb-24">
-    <span class="alert-icon">✕</span>
-    <span th:text="${errorMensaje}"></span>
-</div>
-
 <th:block layout:fragment="scripts">
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -183,5 +214,4 @@
     </script>
     <script th:src="@{/js/stock.js}" defer></script>
 </th:block>
-
 </html>

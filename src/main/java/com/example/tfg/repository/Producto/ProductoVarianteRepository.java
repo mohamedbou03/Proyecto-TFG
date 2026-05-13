@@ -142,4 +142,8 @@ public interface ProductoVarianteRepository extends JpaRepository<ProductoVarian
     List<ProductoVariante> findAllConRelaciones();
 
     long countByActivoTrue();
+
+    List<ProductoVariante> findByColor(Color exactoBruto);
+
+    List<ProductoVariante> findByTalla(Talla exactoBruto);
 }

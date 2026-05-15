@@ -255,5 +255,10 @@ public class ProductoVarianteService {
         return nuevaVariante;
     }
 
-
+    public ProductoVariante buscarVarianteExistente(Producto producto, String nombreColor, String nombreTalla, String nombreGenero) {
+        Color color = colorService.buscarOCrear(nombreColor);
+        Talla talla = tallaService.buscarOCrear(nombreTalla, producto.getCategoria().getNombreCategoria());
+        Genero genero = generoService.buscarOCrear(nombreGenero);
+        return productoVarianteRepository.findByProductoAndColorAndTallaAndGenero(producto, color, talla, genero);
+    }
 }

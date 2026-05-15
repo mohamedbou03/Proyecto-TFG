@@ -6,9 +6,11 @@ import com.example.tfg.model.Albaran.AlbaranLinea;
 import com.example.tfg.model.Albaran.Stock;
 import com.example.tfg.model.Producto.Producto;
 import com.example.tfg.model.Producto.ProductoVariante;
+import com.example.tfg.repository.Albaran.AlbaranLineaRepository;
 import com.example.tfg.repository.Albaran.AlbaranRepository;
 import com.example.tfg.repository.Albaran.StockRepository;
 import com.example.tfg.repository.Producto.ProductoVarianteRepository;
+import com.example.tfg.service.Producto.ProductoService;
 import com.example.tfg.service.Producto.ProductoVarianteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -26,13 +28,15 @@ public class StockService {
     private final StockRepository stockRepository;
     private final AlbaranRepository albaranRepository;
     private final ProductoVarianteRepository productoVarianteRepository;
+    private final ProductoService productoService;
 
     @Autowired
-    public StockService(@Lazy ProductoVarianteService productoVarianteService, StockRepository stockRepository, AlbaranRepository albaranRepository, ProductoVarianteRepository productoVarianteRepository) {
+    public StockService(@Lazy ProductoVarianteService productoVarianteService, StockRepository stockRepository, AlbaranRepository albaranRepository, ProductoVarianteRepository productoVarianteRepository, ProductoService productoService) {
         this.productoVarianteService = productoVarianteService;
         this.stockRepository = stockRepository;
         this.albaranRepository = albaranRepository;
         this.productoVarianteRepository = productoVarianteRepository;
+        this.productoService = productoService;
     }
 
     // ==========================================
@@ -153,8 +157,7 @@ public class StockService {
     @Transactional
     public void entradaStockOCR(Albaran albaran) {
         for (AlbaranLinea linea : albaran.getLineas()) {
-            ProductoVariante productoVariante = productoVarianteService.obtenerOCrearDesdeLinea(linea);
-            this.buscarOcrear(productoVariante, linea.getCantidad());
+          productoVarianteService.obtenerOCrearDesdeLinea(linea);
         }
         albaran.setProcesado(true);
         albaran.setNAlbaran(albaran.getNAlbaranBruto());
@@ -174,15 +177,28 @@ public class StockService {
         return stockRepository.save(stock);
     }
 
-    @Transactional
+    @Transactional(readOnly = true) // ahora sí, solo lectura
     public List<LineaStockResumenDTO> construirResumenEntrada(Albaran albaran) {
         return albaran.getLineas().stream().map(linea -> {
-            ProductoVariante pv = productoVarianteService.obtenerOCrearDesdeLinea(linea);
-            Stock s = stockRepository.findByProductoVariante(pv);
-            return new LineaStockResumenDTO(linea.getCategoria(), linea.getSubcategoria(), linea.getModelo(), linea.getColor(), linea.getTalla(), linea.getGenero(), linea.getCantidad(), s != null ? s.getCantidad() : 0, s != null ? s.getStockCritico() : 5);
+            Producto producto = productoService.buscarExistente(
+                    linea.getCategoria(), linea.getModelo(),
+                    linea.getSubcategoria(), linea.getGenero());
+            Stock s = null;
+            if (producto != null) {
+                ProductoVariante pv = productoVarianteService.buscarVarianteExistente(
+                        producto, linea.getColor(), linea.getTalla(), linea.getGenero());
+                if (pv != null) {
+                    s = stockRepository.findByProductoVariante(pv);
+                }
+            }
+            return new LineaStockResumenDTO(
+                    linea.getCategoria(), linea.getSubcategoria(),
+                    linea.getModelo(), linea.getColor(), linea.getTalla(),
+                    linea.getGenero(), linea.getCantidad(),
+                    s != null ? s.getCantidad() : 0,
+                    s != null ? s.getStockCritico() : 5);
         }).toList();
     }
-
     public int obtenerTotalUnidadesGlobal() {
         return stockRepository.sumarTotalUnidades();
     }

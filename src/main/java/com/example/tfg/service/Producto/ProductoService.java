@@ -31,7 +31,6 @@ public class ProductoService {
     private final GeneroService generoService;
 
     public ProductoService(
-            StockService stockService,
             ProductoRepository productoRepository,
             ProductoVarianteRepository productoVarianteRepository,
             CategoriaService categoriaService,
@@ -241,5 +240,11 @@ public class ProductoService {
 
     public long contarActivos() {
         return productoRepository.countByActivoTrue();
+    }
+
+    public Producto buscarExistente(String nCategoria, String nModelo, String nSubcategoria, String nGenero) {
+        List<Producto> existentes = productoRepository.findByModeloYCategoriaYSubcategoriaYGenero(
+                nModelo, nCategoria, nSubcategoria, nGenero);
+        return existentes.isEmpty() ? null : existentes.get(0);
     }
 }

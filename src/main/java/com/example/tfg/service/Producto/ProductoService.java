@@ -8,7 +8,6 @@ import com.example.tfg.model.Biblioteca.Atributos.producto.Subcategoria;
 import com.example.tfg.model.Producto.Producto;
 import com.example.tfg.repository.Producto.ProductoRepository;
 import com.example.tfg.repository.Producto.ProductoVarianteRepository;
-import com.example.tfg.service.Albaran.StockService;
 import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.CategoriaService;
 import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.GeneroService;
 import com.example.tfg.service.Biblioteca.Normalizacion.Atributos.Producto.ModeloService;
@@ -53,14 +52,6 @@ public class ProductoService {
     public void deleteById(Integer id) {
         productoRepository.deleteById(id);
     }
-
-    /**
-     * Guarda un producto procesando su DTO.
-     */
-    /**
-     * Guarda un producto procesando su DTO.
-     * @return true si el producto ya existía (actualización), false si fue creado nuevo.
-     */
 
     /**
      * Guarda un producto procesando su DTO.

@@ -6,7 +6,6 @@ import com.example.tfg.model.Albaran.AlbaranLinea;
 import com.example.tfg.model.Albaran.Stock;
 import com.example.tfg.model.Producto.Producto;
 import com.example.tfg.model.Producto.ProductoVariante;
-import com.example.tfg.repository.Albaran.AlbaranLineaRepository;
 import com.example.tfg.repository.Albaran.AlbaranRepository;
 import com.example.tfg.repository.Albaran.StockRepository;
 import com.example.tfg.repository.Producto.ProductoVarianteRepository;
